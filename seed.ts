@@ -30,6 +30,19 @@ async function main() {
   ]
 
   const medIds: Record<string, string> = {}
+  const synonymsMap: Record<string, string[]> = {
+    'Paracétamol': ['paracetamol', 'paracétamol', 'doliprane', 'efferalgan'],
+    'Ibuprofène': ['ibuprofene', 'ibuprofène', 'advil', 'nurofen'],
+    'Amoxicilline': ['amoxiciline', 'amoxicilline', 'clamoxyl'],
+    'Artemether-Lumefantrine': ['coartem', 'artemether', 'lumefantrine', 'artéméther', 'luméfantrine'],
+    'Metformine': ['metformine', 'glucophage'],
+    'Amlodipine': ['amlodipine', 'amlor'],
+    'Insuline': ['insuline', 'humulin', 'lantus'],
+    'Cortisone': ['cortisone', 'hydrocortisone'],
+    "Oméprazole": ['omeprazole', 'oméprazole', 'mopral', 'inexium'],
+    'Artésunate': ['artesunate', 'artésunate'],
+  }
+
   for (const m of medications) {
     const created = await prisma.medication.upsert({
       where: { name: m.name },
@@ -37,6 +50,15 @@ async function main() {
       create: m,
     })
     medIds[m.name] = created.id
+
+    // Synonymes
+    for (const syn of synonymsMap[m.name] || []) {
+      await prisma.medicationSynonym.upsert({
+        where: { medicationId_synonym: { medicationId: created.id, synonym: syn } },
+        update: {},
+        create: { medicationId: created.id, synonym: syn },
+      })
+    }
   }
 
   const pharmacies = [

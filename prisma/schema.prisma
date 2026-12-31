@@ -19,8 +19,20 @@ model Medication {
   updatedAt DateTime @updatedAt
 
   listings  StockListing[]
+  synonyms  MedicationSynonym[]
 
   @@index([name])
+}
+
+model MedicationSynonym {
+  id          String   @id @default(cuid())
+  medicationId String
+  synonym     String
+
+  medication  Medication @relation(fields: [medicationId], references: [id], onDelete: Cascade)
+
+  @@index([synonym])
+  @@unique([medicationId, synonym])
 }
 
 model Pharmacy {

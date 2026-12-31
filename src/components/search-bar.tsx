@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
-import { useGeolocation, haversineKm } from './use-geolocation'
+import { useGeolocation } from './use-geolocation'
 
 const COMMUNES = [
   'Yopougon',
@@ -15,6 +15,11 @@ const COMMUNES = [
   'Koumassi',
   'Port-Bouët',
   'Bingerville',
+  'Bouaké',
+  'Yamoussoukro',
+  'San-Pédro',
+  'Korhogo',
+  'Daloa',
 ]
 
 export default function SearchBar({
@@ -56,7 +61,7 @@ export default function SearchBar({
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Ex : paracétamol 500 mg, artemether, amoxicilline…"
+          placeholder="Ex : paracétamol, amoxicilline (séparés par une virgule)"
           className="flex-1 px-4 py-3 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-300"
         />
         <select
