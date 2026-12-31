@@ -1,6 +1,7 @@
 import { db } from '@/lib/db'
 import { haversineKm } from '@/components/use-geolocation'
 import SearchBar from '@/components/search-bar'
+import StockAlertForm from '@/components/stock-alert-form'
 
 export default async function Home({
   searchParams,
@@ -158,9 +159,12 @@ export default async function Home({
             </h2>
 
             {pharmacyResults.length === 0 && (
-              <p className="text-slate-500 text-center py-8">
-                Aucune pharmacie ne propose ces médicaments pour les filtres sélectionnés.
-              </p>
+              <div className="space-y-4">
+                <p className="text-slate-500 text-center py-4">
+                  Aucune pharmacie ne propose ces médicaments pour les filtres sélectionnés.
+                </p>
+                <StockAlertForm medication={searchTerms.join(', ')} commune={commune} />
+              </div>
             )}
 
             {pharmacyResults.map((p: any) => (

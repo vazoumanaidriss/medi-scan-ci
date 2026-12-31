@@ -135,3 +135,14 @@ model VerificationCode {
 
   @@index([phone])
 }
+
+model StockAlert {
+  id          String   @id @default(cuid())
+  phone       String
+  medication  String
+  commune     String
+  notified    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([medication, commune])
+}
