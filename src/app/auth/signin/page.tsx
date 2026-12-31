@@ -5,7 +5,7 @@ import { useState } from 'react'
 export default function SignInPage() {
   const [phone, setPhone] = useState('')
   const [loading, setLoading] = useState(false)
-  const [message, setMessage] = useState({ text: '', type: 'info' as const })
+  const [message, setMessage] = useState<{ text: string; type: 'info' | 'success' | 'error' }>({ text: '', type: 'info' })
 
   async function requestCode(e: React.FormEvent) {
     e.preventDefault()

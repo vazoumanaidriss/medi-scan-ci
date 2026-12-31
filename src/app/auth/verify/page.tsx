@@ -7,7 +7,7 @@ export default function VerifyPage() {
   const router = useRouter()
   const [code, setCode] = useState('')
   const [loading, setLoading] = useState(false)
-  const [message, setMessage] = useState({ text: '', type: 'info' as const })
+  const [message, setMessage] = useState<{ text: string; type: 'info' | 'success' | 'error' }>({ text: '', type: 'info' })
 
   const phone = sessionStorage.getItem('ms_phone') || ''
 
