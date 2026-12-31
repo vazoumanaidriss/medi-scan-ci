@@ -16,6 +16,7 @@ export default async function PharmaciesList({
       ...(commune ? { commune } : {}),
       ...(garde ? { isGarde: true } : {}),
       ...(q ? { name: { contains: q } } : {}),
+      verificationStatus: 'active',
     },
     orderBy: [{ commune: 'asc' }, { name: 'asc' }],
     take: 50,
@@ -29,7 +30,14 @@ export default async function PharmaciesList({
 
   return (
     <main className="max-w-6xl mx-auto px-4 py-8">
-      <nav className="mb-6 flex gap-2 flex-wrap">
+      <div className="mb-4 flex justify-between items-center">
+        <a
+          href="/pharmacies/register"
+          className="bg-teal-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-teal-700"
+        >
+          + Inscrire ma pharmacie
+        </a>
+        <nav className="flex gap-2 flex-wrap">
         {['Yopougon', 'Cocody', 'Marcory', 'Plateau', 'Treichville', 'Abobo', 'Adjamé', 'Koumassi', 'Port-Bouët', 'Bingerville'].map((c) => (
           <Link
             key={c}
@@ -42,6 +50,7 @@ export default async function PharmaciesList({
           </Link>
         ))}
       </nav>
+      </div>
 
       <section className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {pharmacies.length === 0 ? (

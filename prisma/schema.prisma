@@ -49,6 +49,7 @@ model Pharmacy {
   isGarde     Boolean  @default(false)
   status      String   @default("ouverte")
   subscriptionPlan String @default("demo")
+  verificationStatus String @default("pending_verification")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 

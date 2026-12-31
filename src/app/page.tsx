@@ -41,7 +41,9 @@ export default async function Home({
       include: {
         listings: {
           include: { pharmacy: true },
-          where: commune ? { pharmacy: { commune } } : undefined,
+          where: commune
+            ? { pharmacy: { commune, verificationStatus: 'active' } }
+            : { pharmacy: { verificationStatus: 'active' } },
         },
         synonyms: true,
       },
