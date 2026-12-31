@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { useGeolocation } from './use-geolocation'
+import PrescriptionScanner from './prescription-scanner'
 
 const COMMUNES = [
   'Yopougon',
@@ -39,6 +40,10 @@ export default function SearchBar({
   const [onlyStock, setOnlyStock] = useState(initialOnlyStock)
   const [onlyGarde, setOnlyGarde] = useState(initialOnlyGarde)
   const geo = useGeolocation()
+
+  function handleExtracted(medications: string[]) {
+    setQuery(medications.join(', '))
+  }
 
   function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -113,6 +118,9 @@ export default function SearchBar({
             📍 Géolocalisation non disponible
           </span>
         )}
+      </div>
+      <div className="flex justify-end">
+        <PrescriptionScanner onExtracted={handleExtracted} />
       </div>
     </form>
   )
