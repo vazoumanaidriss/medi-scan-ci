@@ -10,6 +10,7 @@ export default async function PharmacienDashboard() {
   }
 
   let pharmacy: any = null
+  let listings: any[] = []
 
   if (user.pharmacyId) {
     pharmacy = await db.pharmacy.findUnique({
