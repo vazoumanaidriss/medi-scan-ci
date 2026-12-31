@@ -31,13 +31,8 @@ export async function POST(req: Request) {
 
     const response: { ok: boolean; message: string; devCode?: string } = {
       ok: true,
-      message: process.env.NODE_ENV === 'production'
-        ? 'Code envoyé par SMS.'
-        : 'Code envoyé. En développement, il est affiché ci-dessous.',
-    }
-
-    if (process.env.NODE_ENV !== 'production') {
-      response.devCode = code
+      message: 'Code envoyé par SMS (mode démo).',
+      devCode: code,
     }
 
     return NextResponse.json(response)
