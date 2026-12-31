@@ -56,15 +56,7 @@ export default async function PharmacienDashboard() {
         </div>
       </div>
 
-      {user.role === 'patient' && (
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6">
-          <p className="text-sm text-amber-800">
-            Votre compte n’est pas lié à une pharmacie. Contactez l’administration pour demander l’accès pharmacien.
-          </p>
-        </div>
-      )}
-
-      {!pharmacy && user.role !== 'patient' && (
+      {!pharmacy && (
         <div className="bg-white rounded-2xl shadow-sm border p-6 mb-6">
           <h2 className="font-bold text-lg mb-2">Aucune pharmacie liée</h2>
           <p className="text-slate-600">
