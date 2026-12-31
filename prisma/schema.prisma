@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Medication {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  inn       String?
+  dosage    String
+  form      String
+  group     String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  listings  StockListing[]
+
+  @@index([name])
+}
+
+model Pharmacy {
+  id          String   @id @default(cuid())
+  name        String
+  address     String
+  commune     String
+  quartier    String?
+  lat         Float?
+  lng         Float?
+  phone       String?
+  whatsapp    String?
+  openingDays String?
+  isGarde     Boolean  @default(false)
+  status      String   @default("ouverte")
+  subscriptionPlan String @default("demo")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  listings    StockListing[]
+  requests    Request[]
+  managers    User[]
+
+  @@index([commune])
+  @@index([name])
+}
+
+model StockListing {
+  id            String   @id @default(cuid())
+  pharmacyId    String
+  medicationId  String
+  quantityStatus String
+  priceFcfa     Int?
+  lastUpdated   DateTime @default(now())
+  source        String   @default("pharmacie")
+  isActive      Boolean  @default(true)
+
+  pharmacy      Pharmacy   @relation(fields: [pharmacyId], references: [id])
+  medication    Medication @relation(fields: [medicationId], references: [id])
+
+  @@unique([pharmacyId, medicationId])
+  @@index([medicationId])
+  @@index([pharmacyId])
+  @@index([lastUpdated])
+}
+
+model Request {
+  id          String   @id @default(cuid())
+  pharmacyId  String
+  medicationId String?
+  patientName String
+  patientPhone String
+  message     String?
+  status      String   @default("envoyee")
+  channel     String   @default("app")
+  createdAt   DateTime @default(now())
+
+  pharmacy    Pharmacy @relation(fields: [pharmacyId], references: [id])
+
+  @@index([pharmacyId])
+  @@index([status])
+}
+
+model Subscription {
+  id          String   @id @default(cuid())
+  pharmacyId  String   @unique
+  plan        String   @default("demo")
+  status      String   @default("actif")
+  amountFcfa  Int      @default(0)
+  startedAt   DateTime @default(now())
+  endsAt      DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model User {
+  id        String   @id @default(cuid())
+  phone     String   @unique
+  name      String?
+  role      String   @default("patient") // patient | pharmacien | admin
+  pharmacyId String?
+  pharmacy  Pharmacy? @relation(fields: [pharmacyId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  codes     VerificationCode[]
+}
+
+model VerificationCode {
+  id        String   @id @default(cuid())
+  phone     String
+  code      String
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId    String?
+
+  @@index([phone])
+}

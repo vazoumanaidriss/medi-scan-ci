@@ -1,0 +1,15 @@
+*.env
+*.env.local
+*.env.*.local
+node_modules
+.next
+out
+build
+dist
+.npm
+yarn.lock
+pnpm-lock.ts
+.DS_Store
+*.log
+prisma/migrations/*.sql
+coverage
