@@ -6,6 +6,7 @@ type PharmacyCardProps = {
     commune: string
     quartier: string | null
     phone: string | null
+    whatsapp: string | null
     isGarde: boolean
     status: string
     listings: Array<{ id: string; quantityStatus: string; priceFcfa: number | null; medicationId: string }>
