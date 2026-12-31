@@ -73,6 +73,21 @@ export default async function AdminPage() {
           </div>
         </section>
       )}
+      <div className="mt-8 flex flex-wrap gap-3">
+        <a
+          href="/admin/medications"
+          className="bg-teal-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-teal-700"
+        >
+          📋 Catalogue des médicaments
+        </a>
+        <a
+          href="/pharmacies"
+          className="bg-slate-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-slate-700"
+        >
+          🏪 Pharmacies
+        </a>
+      </div>
+
       <p className="mt-6 text-slate-500">
         Espace d’administration MVP : statistiques basiques. Modération, gestion des abonnements et rapports à compléter.
       </p>
