@@ -30,6 +30,33 @@ export default function StockPage({
   const [status, setStatus] = useState<'en_stock' | 'rupture' | 'reserve'>('en_stock')
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' }>({ text: '', type: 'success' })
+  const [importing, setImporting] = useState(false)
+  const [importMessage, setImportMessage] = useState<{ text: string; type: 'success' | 'error' }>({ text: '', type: 'success' })
+
+  async function handleImport(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setImporting(true)
+    setImportMessage({ text: '', type: 'success' })
+    const formData = new FormData()
+    formData.append('file', file)
+    try {
+      const res = await fetch('/api/pharmacy/stock/import', {
+        method: 'POST',
+        body: formData,
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Erreur')
+      const text = `✅ ${data.updated} produit(s) mis à jour${data.errors > 0 ? ` · ${data.errors} erreur(s)` : ''}`
+      setImportMessage({ text, type: 'success' })
+      setTimeout(() => window.location.reload(), 1500)
+    } catch (err: any) {
+      setImportMessage({ text: err.message || 'Erreur lors de l\'import', type: 'error' })
+    } finally {
+      setImporting(false)
+      e.target.value = ''
+    }
+  }
 
   const listingFor = (medId: string) => listings.find((l) => l.medicationId === medId)
 
@@ -69,6 +96,31 @@ export default function StockPage({
       </div>
 
       <div className="bg-white rounded-2xl shadow-sm border p-5">
+        <div className="mb-4 p-4 bg-slate-50 rounded-xl">
+          <p className="text-sm font-medium mb-2">📥 Import CSV/Excel (méthode rapide)</p>
+          <p className="text-xs text-slate-600 mb-3">
+            Colonnes attendues : <code>Nom_Produit, Code_CIP, Prix_FCFA, Quantite_ou_Statut</code>
+          </p>
+          <input
+            type="file"
+            accept=".csv,.txt,.xlsx"
+            onChange={handleImport}
+            disabled={importing}
+            className="block w-full text-sm text-slate-700 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-teal-600 file:text-white hover:file:bg-teal-700"
+          />
+          {importing && (
+            <p className="text-xs text-slate-500 mt-2">Import en cours...</p>
+          )}
+          {importMessage.text && (
+            <p
+              className={`text-xs mt-2 ${
+                importMessage.type === 'success' ? 'text-teal-700' : 'text-rose-700'
+              }`}
+            >
+              {importMessage.text}
+            </p>
+          )}
+        </div>
         <p className="text-sm text-slate-600 mb-4">
           Modifiez le statut et le prix de chaque médicament. Les changements sont visibles immédiatement pour les patients.
         </p>
