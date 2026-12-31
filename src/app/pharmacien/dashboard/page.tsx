@@ -9,8 +9,8 @@ export default async function PharmacienDashboard() {
     return null // middleware gère la redirection
   }
 
-  let pharmacy = null
-  let listings = []
+  let pharmacy: { listings: any[] } | null = null
+  let listings: any[] = []
 
   if (user.pharmacyId) {
     pharmacy = await db.pharmacy.findUnique({
