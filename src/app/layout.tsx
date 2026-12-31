@@ -31,6 +31,19 @@ export default function RootLayout({
           </div>
         </header>
         {children}
+        <footer className="bg-white border-t mt-12 py-6 text-sm text-slate-600">
+          <div className="max-w-6xl mx-auto px-4 flex flex-col md:flex-row justify-between gap-4">
+            <div>
+              <p className="font-medium">MediScan CI</p>
+              <p className="text-xs text-slate-500 mt-1">Plateforme d'information et d'orientation. Aucune vente ni livraison directe de médicaments.</p>
+            </div>
+            <nav className="flex gap-4 flex-wrap text-xs">
+              <a href="/cgu" className="hover:text-teal-700">CGU</a>
+              <a href="/confidentialite" className="hover:text-teal-700">Confidentialité</a>
+              <a href="/contact" className="hover:text-teal-700">Contact</a>
+            </nav>
+          </div>
+        </footer>
       </body>
     </html>
   )

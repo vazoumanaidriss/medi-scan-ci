@@ -17,12 +17,26 @@ type Medication = {
     pharmacy: {
       id: string
       name: string
+      address: string
       commune: string
       quartier: string | null
+      phone: string | null
+      whatsapp: string | null
+      lat: number | null
+      lng: number | null
       isGarde: boolean
       status: string
     }
   }>
+}
+
+function formatFCFA(n: number): string {
+  return n.toLocaleString('fr-FR') + ' FCFA'
+}
+
+function freshnessColor(date: Date): string {
+  const hours = (Date.now() - new Date(date).getTime()) / (1000 * 60 * 60)
+  return hours < 24 ? 'text-teal-600' : 'text-amber-600'
 }
 
 export default function ResultCard({ medication }: { medication: Medication }) {
@@ -53,35 +67,94 @@ export default function ResultCard({ medication }: { medication: Medication }) {
           </div>
 
           {stock.length > 0 && (
-            <ul className="mt-2 space-y-1 text-sm text-slate-600">
+            <ul className="mt-3 space-y-3 text-sm text-slate-600">
               {stock.slice(0, 5).map((l) => (
-                <li key={l.id} className="flex items-center gap-2 flex-wrap">
-                  <Link
-                    href={`/pharmacies/${l.pharmacy.id}`}
-                    className="font-medium text-teal-700 hover:underline"
-                  >
-                    {l.pharmacy.name}
-                  </Link>
-                  <span className="text-slate-500">
-                    ({l.pharmacy.commune}
-                    {l.pharmacy.quartier ? ` · ${l.pharmacy.quartier}` : ''})
-                  </span>
-                  {l.distance != null && (
-                    <span className="text-xs text-slate-500">
-                      {l.distance.toFixed(1)} km
+                <li key={l.id} className="border-b pb-3 last:border-b-0 last:pb-0">
+                  <div className="flex items-center gap-2 flex-wrap mb-1">
+                    <Link
+                      href={`/pharmacies/${l.pharmacy.id}`}
+                      className="font-medium text-teal-700 hover:underline"
+                    >
+                      {l.pharmacy.name}
+                    </Link>
+                    <span className="text-slate-500">
+                      ({l.pharmacy.commune}
+                      {l.pharmacy.quartier ? ` · ${l.pharmacy.quartier}` : ''})
                     </span>
-                  )}
-                  {l.priceFcfa ? (
-                    <span className="font-semibold text-slate-800">{l.priceFcfa} FCFA</span>
-                  ) : null}
-                  {l.pharmacy.isGarde && (
-                    <span className="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">
-                      De garde
+                    {l.pharmacy.isGarde && (
+                      <span className="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-medium">
+                        🕒 De garde
+                      </span>
+                    )}
+                    {l.distance != null && (
+                      <span className="text-xs text-slate-500">
+                        {l.distance.toFixed(1)} km
+                      </span>
+                    )}
+                    {l.priceFcfa ? (
+                      <span className="font-semibold text-slate-800">{formatFCFA(l.priceFcfa)}</span>
+                    ) : null}
+                  </div>
+
+                  <div className="flex items-center gap-3 text-xs mb-2">
+                    <span className={freshnessColor(l.lastUpdated)}>
+                      Mis à jour {formatDistanceToNow(l.lastUpdated, { addSuffix: true, locale: fr })}
                     </span>
-                  )}
-                  <span className="text-xs text-slate-400">
-                    mis à jour {formatDistanceToNow(l.lastUpdated, { addSuffix: true, locale: fr })}
-                  </span>
+                  </div>
+
+                  <div className="flex gap-2 flex-wrap">
+                    {l.pharmacy.phone && (
+                      <a
+                        href={`tel:${l.pharmacy.phone}`}
+                        className="bg-teal-600 text-white px-3 py-1.5 rounded-lg text-xs hover:bg-teal-700"
+                      >
+                        📞 Appeler
+                      </a>
+                    )}
+                    {l.pharmacy.whatsapp && (
+                      <a
+                        href={`https://wa.me/${l.pharmacy.whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Bonjour, j'ai vu sur MediScan CI que vous avez ${medication.name} ${medication.dosage} à ${l.priceFcfa ? l.priceFcfa.toLocaleString('fr-FR') : ''} FCFA. Est-il toujours disponible au comptoir ?`)}`}
+                        target="_blank"
+                        rel="noopener"
+                        className="bg-green-600 text-white px-3 py-1.5 rounded-lg text-xs hover:bg-green-700"
+                      >
+                        💬 WhatsApp
+                      </a>
+                    )}
+                    {(l.pharmacy.lat && l.pharmacy.lng) ? (
+                      <a
+                        href={`https://www.google.com/maps/dir/?api=1&destination=${l.pharmacy.lat},${l.pharmacy.lng}`}
+                        target="_blank"
+                        rel="noopener"
+                        className="bg-slate-600 text-white px-3 py-1.5 rounded-lg text-xs hover:bg-slate-700"
+                      >
+                        📍 Itinéraire
+                      </a>
+                    ) : (
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l.pharmacy.address + ', ' + l.pharmacy.commune + ', Côte d\'Ivoire')}`}
+                        target="_blank"
+                        rel="noopener"
+                        className="bg-slate-600 text-white px-3 py-1.5 rounded-lg text-xs hover:bg-slate-700"
+                      >
+                        📍 Itinéraire
+                      </a>
+                    )}
+                    <button
+                      onClick={async () => {
+                        const res = await fetch('/api/stock/report', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ listingId: l.id }),
+                        })
+                        if (res.ok) alert('Merci ! Votre signalement a été enregistré.')
+                        else alert('Erreur lors du signalement.')
+                      }}
+                      className="text-xs text-slate-400 hover:text-rose-600 underline"
+                    >
+                      Signaler une rupture
+                    </button>
+                  </div>
                 </li>
               ))}
             </ul>

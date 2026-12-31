@@ -57,6 +57,7 @@ model StockListing {
   lastUpdated   DateTime @default(now())
   source        String   @default("pharmacie")
   isActive      Boolean  @default(true)
+  reportCount   Int      @default(0)
 
   pharmacy      Pharmacy   @relation(fields: [pharmacyId], references: [id])
   medication    Medication @relation(fields: [medicationId], references: [id])
