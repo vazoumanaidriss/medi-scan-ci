@@ -132,7 +132,7 @@ export default function StockPage({
                   </div>
                 </div>
               )
-            }}
+            }
 
             return (
               <div key={med.id} className="border rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
