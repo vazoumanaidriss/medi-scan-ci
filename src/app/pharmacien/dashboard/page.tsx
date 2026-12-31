@@ -1,6 +1,7 @@
 import { getCurrentUser } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { PharmacyCard } from '@/components/pharmacy-card'
+import GardeToggle from '@/components/garde-toggle'
 
 export default async function PharmacienDashboard() {
   const user = await getCurrentUser()
@@ -22,6 +23,15 @@ export default async function PharmacienDashboard() {
         },
       },
     })
+
+    // Expiration automatique du statut de garde
+    if (pharmacy?.gardeUntil && new Date(pharmacy.gardeUntil) <= new Date()) {
+      pharmacy = await db.pharmacy.update({
+        where: { id: user.pharmacyId },
+        data: { isGarde: false, gardeUntil: null },
+      })
+    }
+
     listings = pharmacy?.listings ?? []
   }
 
@@ -79,13 +89,13 @@ export default async function PharmacienDashboard() {
                 <span className="font-medium">{pharmacy.commune}</span>{' · '}
                 {pharmacy.quartier}
               </div>
-              <div className="border rounded-xl p-3">
-                <span className="text-slate-500 block text-xs uppercase">Statut</span>
-                <span className={`font-medium ${
-                  pharmacy.isGarde ? 'text-amber-700' : 'text-teal-700'
-                }`}>
-                  {pharmacy.isGarde ? '🕒 De garde' : 'Ouverte'}
-                </span>
+              <div className="border rounded-xl p-3 flex flex-col justify-center">
+                <span className="text-slate-500 block text-xs uppercase">Statut de garde</span>
+                <GardeToggle
+                  pharmacyId={pharmacy.id}
+                  isGarde={pharmacy.isGarde}
+                  gardeUntil={pharmacy.gardeUntil}
+                />
               </div>
               <div className="border rounded-xl p-3">
                 <span className="text-slate-500 block text-xs uppercase">Téléphone</span>

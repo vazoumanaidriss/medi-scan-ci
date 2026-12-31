@@ -47,6 +47,7 @@ model Pharmacy {
   whatsapp    String?
   openingDays String?
   isGarde     Boolean  @default(false)
+  gardeUntil  DateTime?
   status      String   @default("ouverte")
   subscriptionPlan String @default("demo")
   verificationStatus String @default("pending_verification")
