@@ -39,6 +39,18 @@ function freshnessColor(date: Date): string {
   return hours < 24 ? 'text-teal-600' : 'text-amber-600'
 }
 
+async function logAnalytics(pharmacyId: string, commune: string | undefined, eventType: string, medication: string | undefined) {
+  try {
+    await fetch('/api/analytics', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pharmacyId, eventType, medication, commune: commune ?? null }),
+    })
+  } catch {
+    // ignore silently
+  }
+}
+
 export default function ResultCard({ medication }: { medication: Medication }) {
   const stock = medication.listings.filter((l) => l.quantityStatus === 'en_stock')
   const rupture = medication.listings.filter((l) => l.quantityStatus === 'rupture')
@@ -107,6 +119,7 @@ export default function ResultCard({ medication }: { medication: Medication }) {
                       <a
                         href={`tel:${l.pharmacy.phone}`}
                         className="bg-teal-600 text-white px-3 py-1.5 rounded-lg text-xs hover:bg-teal-700"
+                        onClick={() => logAnalytics(l.pharmacy.id, l.pharmacy.commune, 'call', medication.name)}
                       >
                         📞 Appeler
                       </a>
@@ -117,6 +130,7 @@ export default function ResultCard({ medication }: { medication: Medication }) {
                         target="_blank"
                         rel="noopener"
                         className="bg-green-600 text-white px-3 py-1.5 rounded-lg text-xs hover:bg-green-700"
+                        onClick={() => logAnalytics(l.pharmacy.id, l.pharmacy.commune, 'whatsapp', medication.name)}
                       >
                         💬 WhatsApp
                       </a>
@@ -127,6 +141,7 @@ export default function ResultCard({ medication }: { medication: Medication }) {
                         target="_blank"
                         rel="noopener"
                         className="bg-slate-600 text-white px-3 py-1.5 rounded-lg text-xs hover:bg-slate-700"
+                        onClick={() => logAnalytics(l.pharmacy.id, l.pharmacy.commune, 'maps', medication.name)}
                       >
                         📍 Itinéraire
                       </a>
@@ -136,6 +151,7 @@ export default function ResultCard({ medication }: { medication: Medication }) {
                         target="_blank"
                         rel="noopener"
                         className="bg-slate-600 text-white px-3 py-1.5 rounded-lg text-xs hover:bg-slate-700"
+                        onClick={() => logAnalytics(l.pharmacy.id, l.pharmacy.commune, 'maps', medication.name)}
                       >
                         📍 Itinéraire
                       </a>

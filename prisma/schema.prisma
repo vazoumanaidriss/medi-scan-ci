@@ -57,6 +57,7 @@ model Pharmacy {
   listings    StockListing[]
   requests    Request[]
   managers    User[]
+  analytics   AnalyticsEvent[]
 
   @@index([commune])
   @@index([name])
@@ -147,4 +148,18 @@ model StockAlert {
   createdAt   DateTime @default(now())
 
   @@index([medication, commune])
+}
+
+model AnalyticsEvent {
+  id            String   @id @default(cuid())
+  pharmacyId    String?
+  eventType     String   // 'call', 'whatsapp', 'maps', 'search'
+  medication    String?
+  commune       String?
+  createdAt     DateTime @default(now())
+
+  pharmacy      Pharmacy? @relation(fields: [pharmacyId], references: [id])
+
+  @@index([pharmacyId, eventType])
+  @@index([createdAt])
 }

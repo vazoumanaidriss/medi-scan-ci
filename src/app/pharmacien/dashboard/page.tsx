@@ -51,6 +51,9 @@ export default async function PharmacienDashboard() {
           <a href="/pharmacien/team" className="bg-slate-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-slate-700">
             Gérer l'équipe
           </a>
+          <a href="/pharmacien/analytics" className="bg-teal-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-teal-700">
+            Statistiques
+          </a>
           <form
             action="/api/auth/signout"
             method="POST"
