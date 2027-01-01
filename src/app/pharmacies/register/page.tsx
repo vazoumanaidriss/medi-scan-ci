@@ -36,7 +36,36 @@ export default function RegisterPharmacy() {
     email: '',
     password: '',
   })
+  const [showPassword, setShowPassword] = useState(false)
+  const [gpsError, setGpsError] = useState('')
   const [saving, setSaving] = useState(false)
+
+  const pwStrength = (() => {
+    let score = 0
+    if (form.password.length >= 8) score++
+    if (/[A-Z]/.test(form.password)) score++
+    if (/[a-z]/.test(form.password)) score++
+    if (/[0-9]/.test(form.password)) score++
+    return score
+  })()
+  const pwLabel = form.password.length === 0 ? '' : pwStrength >= 3 ? 'Fort' : pwStrength >= 2 ? 'Moyen' : 'Faible'
+  const pwColor = form.password.length === 0 ? 'bg-slate-200' : pwStrength >= 3 ? 'bg-teal-500' : pwStrength >= 2 ? 'bg-amber-500' : 'bg-rose-500'
+  const pwPercent = form.password.length === 0 ? 0 : Math.min(100, pwStrength * 25)
+
+  function captureGPS() {
+    setGpsError('')
+    if (!navigator.geolocation) {
+      setGpsError('Géolocalisation non supportée par ce navigateur')
+      return
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setForm((f) => ({ ...f, lat: String(pos.coords.latitude), lng: String(pos.coords.longitude) }))
+      },
+      (err) => setGpsError('Impossible d’accéder à la position (' + err.message + ')'),
+      { enableHighAccuracy: true, timeout: 10000 }
+    )
+  }
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' }>({
     text: '',
     type: 'success',
@@ -187,14 +216,16 @@ export default function RegisterPharmacy() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">N° ONPCI</label>
+              <label className="block text-sm font-medium mb-1">N° ONPCI *</label>
               <input
                 type="text"
                 value={form.onpciNumber}
                 onChange={(e) => setForm({ ...form, onpciNumber: e.target.value })}
                 placeholder="Numéro d’inscription Ordre"
+                required
                 className="w-full border rounded-lg px-3 py-2 text-sm"
               />
+              <p className="text-xs text-slate-500 mt-1">N° d’inscription à l’Ordre des Pharmaciens (vérification officielle avant activation).</p>
             </div>
           </div>
 
@@ -213,27 +244,21 @@ export default function RegisterPharmacy() {
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium mb-1">Latitude (GPS)</label>
-              <input
-                type="number"
-                step="any"
-                value={form.lat}
-                onChange={(e) => setForm({ ...form, lat: e.target.value })}
-                placeholder="5.3201"
-                className="w-full border rounded-lg px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Longitude (GPS)</label>
-              <input
-                type="number"
-                step="any"
-                value={form.lng}
-                onChange={(e) => setForm({ ...form, lng: e.target.value })}
-                placeholder="-4.0696"
-                className="w-full border rounded-lg px-3 py-2 text-sm"
-              />
+            <div className="sm:col-span-2">
+              <label className="block text-sm font-medium mb-1">Position GPS</label>
+              <button
+                type="button"
+                onClick={captureGPS}
+                className="bg-teal-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-teal-700"
+              >
+                📍 Capturer ma position GPS actuelle
+              </button>
+              {gpsError && <p className="text-xs text-rose-600 mt-1">{gpsError}</p>}
+              {form.lat && form.lng && (
+                <p className="text-xs text-slate-500 mt-1">
+                  Pos : {Number(form.lat).toFixed(6)}, {Number(form.lng).toFixed(6)}
+                </p>
+              )}
             </div>
           </div>
 
@@ -249,17 +274,32 @@ export default function RegisterPharmacy() {
                 className="w-full border rounded-lg px-3 py-2 text-sm"
               />
             </div>
-            <div>
+            <div className="sm:col-span-2">
               <label className="block text-sm font-medium mb-1">Mot de passe *</label>
-              <input
-                type="password"
-                value={form.password}
-                onChange={(e) => setForm({ ...form, password: e.target.value })}
-                placeholder="••••••••"
-                required
-                minLength={6}
-                className="w-full border rounded-lg px-3 py-2 text-sm"
-              />
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  value={form.password}
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  placeholder="Min 8 caractères : majuscule, minuscule, chiffre"
+                  required
+                  className="w-full border rounded-lg px-3 py-2 pr-10 text-sm"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-800 px-2"
+                  aria-label="Afficher/masquer"
+                >
+                  {showPassword ? '🙈' : '👁'}
+                </button>
+              </div>
+              <div className="mt-1 flex items-center gap-2">
+                <div className="h-1.5 flex-1 rounded bg-slate-200">
+                  <div className={`h-full rounded ${pwColor}`} style={{ width: `${pwPercent}%` }} />
+                </div>
+                <span className="text-xs text-slate-500">{pwLabel}</span>
+              </div>
             </div>
           </div>
 

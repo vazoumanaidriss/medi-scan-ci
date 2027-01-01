@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { db } from '@/lib/db'
+import { normalizeIvorianPhone } from '@/lib/validate'
 
 const schema = z.object({
   phone: z.string().min(8, 'Numéro invalide'),
@@ -11,10 +12,21 @@ const schema = z.object({
 export async function POST(req: Request) {
   try {
     const body = await req.json()
-    const { phone, medication, commune } = schema.parse(body)
+    const parsed = schema.safeParse(body)
+    if (!parsed.success) {
+      return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 })
+    }
+    const { phone, medication, commune } = parsed.data
+    const normPhone = normalizeIvorianPhone(phone)
+    if (!normPhone) {
+      return NextResponse.json(
+        { error: 'Numéro ivoirien invalide (10 chiffres : 01/05/07/21/25/27 + 8 chiffres)' },
+        { status: 400 }
+      )
+    }
 
     await db.stockAlert.create({
-      data: { phone, medication, commune },
+      data: { phone: normPhone, medication, commune },
     })
 
     console.log(`\n[ALERTE STOCK] ${phone} souhaite être alerté pour "${medication}" à ${commune}\n`)

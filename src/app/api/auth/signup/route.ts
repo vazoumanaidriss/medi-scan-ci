@@ -3,10 +3,11 @@ import { z } from 'zod'
 import { db } from '@/lib/db'
 import bcrypt from 'bcryptjs'
 import { signToken, setSessionCookie } from '@/lib/auth'
+import { normalizeIvorianPhone, isStrongPassword } from '@/lib/validate'
 
 const schema = z.object({
   email: z.string().email('Email invalide'),
-  password: z.string().min(6, 'Mot de passe trop court (6 caractères minimum)'),
+  password: z.string().min(8, 'Mot de passe faible (min 8 caractères)'),
   name: z.string().optional(),
   phone: z.string().min(8, 'Numéro invalide'),
 })
@@ -14,17 +15,31 @@ const schema = z.object({
 export async function POST(req: Request) {
   try {
     const body = await req.json()
-    const { email, password, name, phone } = schema.parse(body)
+    const parsed = schema.safeParse(body)
+    if (!parsed.success) {
+      return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 })
+    }
+    const { email, password, name, phone } = parsed.data
+
+    const normPhone = normalizeIvorianPhone(phone)
+    if (!normPhone) {
+      return NextResponse.json(
+        { error: 'Numéro ivoirien invalide (10 chiffres : 01/05/07/21/25/27 + 8 chiffres)' },
+        { status: 400 }
+      )
+    }
+    if (!isStrongPassword(password)) {
+      return NextResponse.json(
+        { error: 'Mot de passe fort requis (min 8 caractères : 1 majuscule, 1 minuscule, 1 chiffre)' },
+        { status: 400 }
+      )
+    }
 
     const existing = await db.user.findUnique({ where: { email } })
-    if (existing) {
-      return NextResponse.json({ error: 'Cet email est déjà utilisé' }, { status: 409 })
-    }
+    if (existing) return NextResponse.json({ error: 'Cet email est déjà utilisé' }, { status: 409 })
 
-    const existingPhone = await db.user.findUnique({ where: { phone } })
-    if (existingPhone) {
-      return NextResponse.json({ error: 'Ce numéro est déjà utilisé' }, { status: 409 })
-    }
+    const existingPhone = await db.user.findUnique({ where: { phone: normPhone } })
+    if (existingPhone) return NextResponse.json({ error: 'Ce numéro est déjà utilisé' }, { status: 409 })
 
     const hashed = await bcrypt.hash(password, 10)
 
@@ -33,7 +48,7 @@ export async function POST(req: Request) {
         email,
         password: hashed,
         name: name || email.split('@')[0],
-        phone,
+        phone: normPhone,
         role: 'patient',
       },
     })
@@ -45,10 +60,7 @@ export async function POST(req: Request) {
       pharmacyId: user.pharmacyId,
     })
 
-    const res = NextResponse.json({
-      ok: true,
-      user: { id: user.id, email: user.email, role: user.role },
-    })
+    const res = NextResponse.json({ ok: true, user: { id: user.id, email: user.email, role: user.role } })
     res.cookies.set(setSessionCookie(token))
     return res
   } catch (e) {

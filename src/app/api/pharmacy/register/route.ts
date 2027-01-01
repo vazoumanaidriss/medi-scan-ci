@@ -3,31 +3,67 @@ import { z } from 'zod'
 import { db } from '@/lib/db'
 import bcrypt from 'bcryptjs'
 import { signToken, setSessionCookie } from '@/lib/auth'
+import {
+  normalizeIvorianPhone,
+  isStrongPassword,
+  isValidPlaceName,
+  isValidAddress,
+} from '@/lib/validate'
 
 const schema = z.object({
-  name: z.string().min(2, 'Nom requis'),
-  address: z.string().min(5, 'Adresse requise'),
+  name: z.string().min(4, 'Nom de l’officine requis (min 4 caractères)'),
+  address: z.string().min(5, 'Adresse/repère requis (min 5 caractères)'),
   commune: z.string().min(2, 'Commune requise'),
   quartier: z.string().optional(),
   phone: z.string().min(8, 'Téléphone requis'),
   whatsapp: z.string().optional(),
   lat: z.number().optional(),
   lng: z.number().optional(),
-  pharmacistName: z.string().min(2, 'Nom du pharmacien requis'),
-  onpciNumber: z.string().optional(),
+  pharmacistName: z.string().min(4, 'Nom du pharmacien requis (min 4 caractères)'),
+  onpciNumber: z.string().min(1, 'Numéro d’inscription ONPCI requis'),
   insurances: z.array(z.string()).optional(),
   email: z.string().email('Email invalide'),
-  password: z.string().min(6, 'Mot de passe trop court (6 caractères minimum)'),
+  password: z.string().min(8, 'Mot de passe faible (min 8 caractères)'),
 })
 
 export async function POST(req: Request) {
   try {
     const body = await req.json()
-    const data = schema.parse(body)
+    const parsed = schema.safeParse(body)
+    if (!parsed.success) {
+      return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 })
+    }
+    const data = parsed.data
+
+    const phone = normalizeIvorianPhone(data.phone)
+    if (!phone) {
+      return NextResponse.json(
+        { error: 'Téléphone ivoirien invalide (10 chiffres : 01/05/07/21/25/27 + 8 chiffres)' },
+        { status: 400 }
+      )
+    }
+    if (!isStrongPassword(data.password)) {
+      return NextResponse.json(
+        { error: 'Mot de passe fort requis (min 8 caractères : 1 majuscule, 1 minuscule, 1 chiffre)' },
+        { status: 400 }
+      )
+    }
+    if (!isValidPlaceName(data.name) || !isValidPlaceName(data.pharmacistName)) {
+      return NextResponse.json(
+        { error: "Nom d'officine/pharmacien invalide (mot trop générique ou répétitions)" },
+        { status: 400 }
+      )
+    }
+    if (!isValidAddress(data.address)) {
+      return NextResponse.json({ error: 'Adresse/repère trop court' }, { status: 400 })
+    }
+    const onpci = String(data.onpciNumber).trim()
+    if (!onpci || /^\d+$/.test(onpci) === false && onpci.length < 3) {
+      return NextResponse.json({ error: 'Numéro ONPCI invalide' }, { status: 400 })
+    }
 
     const hashed = await bcrypt.hash(data.password, 10)
 
-    // Transaction : pharmacie + utilisateur en même temps
     const { pharmacy, user } = await db.$transaction(async (tx) => {
       const pharmacy = await tx.pharmacy.create({
         data: {
@@ -35,10 +71,11 @@ export async function POST(req: Request) {
           address: data.address,
           commune: data.commune,
           quartier: data.quartier ?? null,
-          phone: data.phone,
+          phone,
           whatsapp: data.whatsapp ?? null,
           lat: data.lat ?? null,
           lng: data.lng ?? null,
+          onpciNumber: onpci,
           isGarde: false,
           status: 'fermee',
           verificationStatus: 'pending_verification',
@@ -47,7 +84,7 @@ export async function POST(req: Request) {
 
       const user = await tx.user.create({
         data: {
-          phone: data.phone,
+          phone,
           email: data.email,
           password: hashed,
           name: data.pharmacistName,
@@ -59,7 +96,6 @@ export async function POST(req: Request) {
       return { pharmacy, user }
     })
 
-    // Générer le token JWT immédiatement
     const token = await signToken({
       userId: user.id,
       phone: user.phone,
@@ -69,7 +105,7 @@ export async function POST(req: Request) {
 
     const res = NextResponse.json({
       ok: true,
-      message: 'Inscription enregistrée. Votre compte sera vérifié par l\'équipe MediScan CI.',
+      message: "Inscription enregistrée. Votre compte sera vérifié par l'équipe MediScan CI (ONPCI inclus).",
       pharmacyId: pharmacy.id,
       user: { id: user.id, email: user.email, role: user.role },
     })

@@ -45,6 +45,7 @@ model Pharmacy {
   lng         Float?
   phone       String?
   whatsapp    String?
+  onpciNumber String?
   openingDays String?
   isGarde     Boolean  @default(false)
   gardeUntil  DateTime?
