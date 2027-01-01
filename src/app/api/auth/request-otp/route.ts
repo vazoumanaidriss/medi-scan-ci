@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { db } from '@/lib/db'
+import { sendOtpSms } from '@/lib/sms'
 
 const schema = z.object({
   phone: z.string().min(8, 'Numéro invalide'),
@@ -25,13 +26,16 @@ export async function POST(req: Request) {
       data: { phone, code, expiresAt, userId: user.id },
     })
 
-    // --- SIMULATION SMS (à remplacer par Twilio / Orange / MTN API en prod) ---
-    console.log(`\n[OTP SIMULATION] À ${phone} : votre code MediScan CI est ${code}\n`)
-    // -------------------------------------------------------------------------
+    // --- ENVOI SMS (Twilio / Orange / MTN / Moov / démo) ---
+    const smsResult = await sendOtpSms(phone, code)
+    console.log(`\n[OTP] À ${phone} : ${code} (provider: ${process.env.SMS_PROVIDER || 'demo'})\n`)
+    // ---------------------------------------------------------
 
     const response: { ok: boolean; message: string; devCode?: string } = {
       ok: true,
-      message: 'Code envoyé par SMS (mode démo).',
+      message: smsResult.ok
+        ? 'Code envoyé par SMS.'
+        : `Code généré. Erreur SMS : ${smsResult.error ?? 'inconnue'}`,
       devCode: code,
     }
 
