@@ -28,7 +28,11 @@ export default function SignInPage() {
 
       setMessage({ text: 'Connexion réussie !', type: 'success' })
       setTimeout(() => {
-        window.location.href = '/'
+        if (data.user.role === 'pharmacien' || data.user.role === 'admin') {
+          window.location.href = '/pharmacien/dashboard'
+        } else {
+          window.location.href = '/'
+        }
       }, 1000)
     } catch {
       setMessage({ text: 'Erreur réseau', type: 'error' })

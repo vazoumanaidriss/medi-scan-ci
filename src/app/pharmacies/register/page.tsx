@@ -68,6 +68,9 @@ export default function RegisterPharmacy() {
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Erreur')
       setMessage({ text: data.message, type: 'success' })
+      setTimeout(() => {
+        window.location.href = '/pharmacien/dashboard'
+      }, 2000)
       setForm({
         name: '', address: '', commune: '', quartier: '', phone: '', whatsapp: '',
         lat: '', lng: '', pharmacistName: '', onpciNumber: '', insurances: '',
