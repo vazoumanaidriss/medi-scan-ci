@@ -31,12 +31,14 @@ export async function POST(req: Request) {
     const provider = process.env.SMS_PROVIDER || 'demo'
     const isProduction = process.env.NODE_ENV === 'production'
 
-    // En production avec un vrai SMS, on ne renvoie pas le code au client
-    const showDevCode = !isProduction || provider === 'demo'
+    // En production avec un vrai SMS, on ne renvoie JAMAIS le code au client
+    const showDevCode = isProduction && provider !== 'demo'
+      ? false
+      : !isProduction
 
     if (!smsResult.ok && isProduction && provider !== 'demo') {
       return NextResponse.json(
-        { error: 'Impossible d\'envoyer le code SMS. Contactez l\'administration.' },
+        { error: "Impossible d'envoyer le code SMS. Contactez l'administration." },
         { status: 502 }
       )
     }
@@ -48,7 +50,7 @@ export async function POST(req: Request) {
       ok: true,
       message: isProduction && provider !== 'demo'
         ? 'Code envoyé par SMS.'
-        : 'Code généré. En mode démo, il est affiché ci-dessous.',
+        : 'Code généré.',
     }
 
     if (showDevCode) {
