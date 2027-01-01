@@ -4,7 +4,7 @@ import ValidatePharmacyButton from '@/components/validate-pharmacy-button'
 
 export default async function AdminPage() {
   const user = await getCurrentUser()
-  if (!user || user.role !== 'admin') {
+  if (!user || !['admin', 'super_admin'].includes(String(user.role).toLowerCase())) {
     return (
       <main className="max-w-4xl mx-auto px-4 py-8">
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800">

@@ -5,7 +5,7 @@ import { db } from '@/lib/db'
 export async function POST(req: Request) {
   try {
     const user = await getCurrentUser()
-    if (!user || user.role !== 'admin') {
+    if (!user || !['admin', 'super_admin'].includes(String(user.role).toLowerCase())) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
