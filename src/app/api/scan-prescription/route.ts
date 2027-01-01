@@ -5,7 +5,7 @@ export const runtime = 'nodejs'
 // Ordre de tentative : modèle préféré (env) puis fallbacks
 const MODEL_CHAIN = [
   process.env.GEMINI_MODEL,
-  'gemini-3.8-flash',
+  'gemini-2.5-flash',
   'gemini-3.5-flash-lite',
   'gemini-1.5-flash',
 ].filter(Boolean) as string[]
