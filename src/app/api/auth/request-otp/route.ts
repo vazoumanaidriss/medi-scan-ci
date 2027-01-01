@@ -28,15 +28,31 @@ export async function POST(req: Request) {
 
     // --- ENVOI SMS (Twilio / Orange / MTN / Moov / démo) ---
     const smsResult = await sendOtpSms(phone, code)
-    console.log(`\n[OTP] À ${phone} : ${code} (provider: ${process.env.SMS_PROVIDER || 'demo'})\n`)
+    const provider = process.env.SMS_PROVIDER || 'demo'
+    const isProduction = process.env.NODE_ENV === 'production'
+
+    // En production avec un vrai SMS, on ne renvoie pas le code au client
+    const showDevCode = !isProduction || provider === 'demo'
+
+    if (!smsResult.ok && isProduction && provider !== 'demo') {
+      return NextResponse.json(
+        { error: 'Impossible d\'envoyer le code SMS. Contactez l\'administration.' },
+        { status: 502 }
+      )
+    }
+
+    console.log(`\n[OTP] À ${phone} : ${code} (provider: ${provider})\n`)
     // ---------------------------------------------------------
 
     const response: { ok: boolean; message: string; devCode?: string } = {
       ok: true,
-      message: smsResult.ok
+      message: isProduction && provider !== 'demo'
         ? 'Code envoyé par SMS.'
-        : `Code généré. Erreur SMS : ${smsResult.error ?? 'inconnue'}`,
-      devCode: code,
+        : 'Code généré. En mode démo, il est affiché ci-dessous.',
+    }
+
+    if (showDevCode) {
+      response.devCode = code
     }
 
     return NextResponse.json(response)
