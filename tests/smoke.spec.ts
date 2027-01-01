@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 
 test('home page loads and search works', async ({ page }) => {
   await page.goto('/')
-  await expect(page).toHaveTitle(/MediScan CI/)
+  await expect(page).toHaveTitle(/PharmaDispo CI/)
 
   await page.getByPlaceholder(/Ex : paracétamol/).fill('paracétamol')
   await page.getByRole('button', { name: /Rechercher/ }).click()

@@ -1,4 +1,4 @@
-# MediScan CI — Plateforme de vérification de prix et de disponibilité des médicaments
+# PharmaDispo CI — Plateforme de vérification de prix et de disponibilité des médicaments
 
 MVP : **Next.js 14** (App Router) + **Prisma** + **PostgreSQL** + **Tailwind CSS**.
 
@@ -13,7 +13,7 @@ MVP : **Next.js 14** (App Router) + **Prisma** + **PostgreSQL** + **Tailwind CSS
 ### Option A — SQLite (démo rapide, zéro config)
 
 ```bash
-cd medi-scan-ci
+cd pharmadispo-ci
 npm install
 # Créez un fichier .env.local
 echo "JWT_SECRET=$(openssl rand -hex 32)" > .env.local
@@ -30,7 +30,7 @@ Ouvrez http://localhost:3000
 ### Option B — PostgreSQL (recommandé pour production)
 
 ```bash
-cd medi-scan-ci
+cd pharmadispo-ci
 npm install
 # Créez un fichier .env.local avec votre URL PostgreSQL
 cat > .env.local <<EOF
@@ -108,14 +108,14 @@ Créez un projet et récupérez l’URL de connexion PostgreSQL (format : `postg
 git init
 git add .
 git commit -m "Initial commit"
-git remote add origin https://github.com/VOTRE_USER/medi-scan-ci.git
+git remote add origin https://github.com/VOTRE_USER/pharmadispo-ci.git
 git push -u origin main
 ```
 
 ### Étape 3 — Connecter GitHub à Vercel
 
 1. Allez sur [vercel.com](https://vercel.com/) et connectez-vous avec GitHub.
-2. Cliquez sur « **Add New Project** » → importez le dépôt `medi-scan-ci`.
+2. Cliquez sur « **Add New Project** » → importez le dépôt `pharmadispo-ci`.
 3. Vercel détecte automatiquement Next.js.
 
 ### Étape 4 — Ajouter les variables d’environnement dans Vercel
@@ -150,7 +150,7 @@ Ou utilisez l’onglet « **Functions** » de Vercel pour exécuter le seed.
 
 ### Étape 8 — Accéder à l’application
 
-Votre application est disponible sur `https://medi-scan-ci.vercel.app` (ou votre domaine personnalisé).
+Votre application est disponible sur `https://pharmadispo-ci.vercel.app` (ou votre domaine personnalisé).
 
 ## Notes
 

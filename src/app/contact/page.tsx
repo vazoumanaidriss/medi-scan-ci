@@ -11,7 +11,7 @@ export default function Contact() {
 
         <h2>Adresse</h2>
         <p>
-          MediScan CI · Abidjan · Côte d'Ivoire
+          PharmaDispo CI · Abidjan · Côte d'Ivoire
         </p>
 
         <h2>Réponse</h2>

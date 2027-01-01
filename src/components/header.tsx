@@ -39,8 +39,8 @@ export default function Header({ user }: { user: User | null }) {
     <header className="bg-white border-b sticky top-0 z-20 overflow-x-hidden">
       <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
         <a href="/" className="flex items-center gap-2 shrink-0">
-          <div className="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold">M</div>
-          <span className="font-bold text-lg">MediScan<span className="text-teal-600">CI</span></span>
+          <div className="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold">P</div>
+          <span className="font-bold text-lg">PharmaDispo<span className="text-teal-600">CI</span></span>
         </a>
 
         {/* Desktop nav */}

@@ -38,7 +38,7 @@ export default function OnboardingPharmacy() {
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Erreur')
-      setMessage({ text: 'Pharmacie créée et liée à votre compte. Activation en cours par l\'équipe MediScan CI.', type: 'success' })
+      setMessage({ text: 'Pharmacie créée et liée à votre compte. Activation en cours par l\'équipe PharmaDispo CI.', type: 'success' })
       setTimeout(() => { window.location.href = '/pharmacien/dashboard' }, 1500)
     } catch (e: any) {
       setMessage({ text: e.message || 'Erreur', type: 'error' })

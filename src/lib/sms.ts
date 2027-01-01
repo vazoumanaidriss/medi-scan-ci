@@ -50,7 +50,7 @@ function getSmsConfig(): SmsConfig {
 export async function sendOtpSms(phone: string, code: string): Promise<{ ok: boolean; error?: string }> {
   const config = getSmsConfig()
 
-  const message = `MediScan CI : votre code de vérification est ${code}. Valide 5 minutes.`
+  const message = `PharmaDispo CI : votre code de vérification est ${code}. Valide 5 minutes.`
 
   switch (config.provider) {
     case 'twilio': {

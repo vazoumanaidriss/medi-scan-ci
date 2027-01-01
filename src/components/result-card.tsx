@@ -126,7 +126,7 @@ export default function ResultCard({ medication }: { medication: Medication }) {
                     )}
                     {l.pharmacy.whatsapp && (
                       <a
-                        href={`https://wa.me/${l.pharmacy.whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Bonjour, j'ai vu sur MediScan CI que vous avez ${medication.name} ${medication.dosage} à ${l.priceFcfa ? l.priceFcfa.toLocaleString('fr-FR') : ''} FCFA. Est-il toujours disponible au comptoir ?`)}`}
+                        href={`https://wa.me/${l.pharmacy.whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Bonjour, j'ai vu sur PharmaDispo CI que vous avez ${medication.name} ${medication.dosage} à ${l.priceFcfa ? l.priceFcfa.toLocaleString('fr-FR') : ''} FCFA. Est-il toujours disponible au comptoir ?`)}`}
                         target="_blank"
                         rel="noopener"
                         className="bg-green-600 text-white px-3 py-1.5 rounded-lg text-xs hover:bg-green-700"

@@ -1,4 +1,4 @@
-# Guide de déploiement MediScan CI — Débutant complet
+# Guide de déploiement PharmaDispo CI — Débutant complet
 
 > Objectif : transformer votre projet local en application en ligne sur **Vercel** avec une base **PostgreSQL** (Neon).
 > Prérequis : Node.js installé, accès à un compte GitHub, accès à un compte Vercel et à un compte Neon.
@@ -19,7 +19,7 @@
 ### 1.2 Créer un projet
 
 1. Dans le tableau de bord Neon, cliquez sur **Create Project** (ou **New Project**).
-2. Donnez un nom : `medi-scan-ci`.
+2. Donnez un nom : `pharmadispo-ci`.
 3. Choisissez la région la plus proche de vous, par exemple **AWS us-east-1** ou **eu-central-1**.
 4. Cliquez sur **Create Project**.
 5. Neon crée automatiquement une base de données nommée `neondb` (ou `database`).
@@ -52,19 +52,19 @@ Vous pouvez tester avec `psql` ou un client comme DBeaver/DataGrip, mais ce n’
 
 1. Ouvrez https://github.com et connectez-vous ou créez un compte.
 2. Cliquez sur **+** (en haut à droite) → **New repository**.
-3. Donnez un nom : `medi-scan-ci`.
+3. Donnez un nom : `pharmadispo-ci`.
 4. Laissez **Public** ou **Private** (les deux marchent avec Vercel).
 5. **Ne** cochez pas « Initialize with README » (vous avez déjà des fichiers).
 6. Cliquez sur **Create repository**.
 7. GitHub affiche une page avec des commandes. Notez l’URL du dépôt, par exemple :
 
    ```
-   https://github.com/VOTRE_NOM/medi-scan-ci.git
+   https://github.com/VOTRE_NOM/pharmadispo-ci.git
    ```
 
 ### 2.2 Pousser le code depuis votre dossier local
 
-Ouvrez **PowerShell** dans `D:\SITE WEB\medi-scan-ci` et tapez **une commande à la fois**.
+Ouvrez **PowerShell** dans `D:\SITE WEB\pharmadispo-ci` et tapez **une commande à la fois**.
 
 #### Vérifier que Git est installé
 
@@ -78,7 +78,7 @@ Si vous obtenez une erreur « n’est pas reconnu », installez Git depuis https
 #### Initialiser le dépôt local
 
 ```powershell
-cd "D:\SITE WEB\medi-scan-ci"
+cd "D:\SITE WEB\pharmadispo-ci"
 git init
 ```
 
@@ -110,7 +110,7 @@ Vous devez voir une liste de fichiers. Fichier `node_modules` ou `.env.local` ne
 #### Créer le premier commit
 
 ```powershell
-git commit -m "Initial commit MediScan CI"
+git commit -m "Initial commit PharmaDispo CI"
 ```
 
 Si Git demande de configurer user.name/user.email, répétez la commande `git config` ci-dessus.
@@ -120,7 +120,7 @@ Si Git demande de configurer user.name/user.email, répétez la commande `git co
 Remplacez l’URL par celle de votre dépôt GitHub :
 
 ```powershell
-git remote add origin https://github.com/VOTRE_NOM/medi-scan-ci.git
+git remote add origin https://github.com/VOTRE_NOM/pharmadispo-ci.git
 ```
 
 Si Git demande d’entrer un nom d’utilisateur/mot de passe à chaque push :
@@ -140,7 +140,7 @@ git branch -M main
 git push -u origin main
 ```
 
-**Fin de l’Étape 2.** Retournez sur https://github.com/VOTRE_NOM/medi-scan-ci et vérifiez que les fichiers sont visibles (pas de `node_modules`, pas de `.env.local`).
+**Fin de l’Étape 2.** Retournez sur https://github.com/VOTRE_NOM/pharmadispo-ci et vérifiez que les fichiers sont visibles (pas de `node_modules`, pas de `.env.local`).
 
 ---
 
@@ -157,10 +157,10 @@ git push -u origin main
 1. Dans le tableau de bord Vercel, cliquez sur **Add New…** → **Project**.
 2. Sur la page « Import Git Repository », cliquez sur **Import Git Repository** (ou sur votre dépôt si déjà listé).
 3. Si votre dépôt n’apparaît pas, cliquez sur **Adjust GitHub App Permissions** et autorisez l’accès au dépôt.
-4. Sélectionnez le dépôt `medi-scan-ci` → cliquez sur **Import**.
+4. Sélectionnez le dépôt `pharmadispo-ci` → cliquez sur **Import**.
 5. Vérifiez les paramètres :
    - **Framework Preset** : **Next.js** (auto-détecté)
-   - **Root Directory** : laissez vide (si le projet est à la racine) ou `medi-scan-ci` si le dépôt contient un sous-dossier
+   - **Root Directory** : laissez vide (si le projet est à la racine) ou `pharmadispo-ci` si le dépôt contient un sous-dossier
    - **Build Command** : doit correspondre à `npm run build` (ou laisser auto)
    - **Output Directory** : `.next` (auto)
 6. Cliquez sur **Deploy**.
@@ -251,7 +251,7 @@ Si votre déploiement expose des fonctions serverless, vous ne pouvez pas direct
 Depuis votre machine, connectez-vous à la même base PostgreSQL (via `DATABASE_URL`) et lancez le seed :
 
 ```powershell
-cd "D:\SITE WEB\medi-scan-ci"
+cd "D:\SITE WEB\pharmadispo-ci"
 $env:DATABASE_URL="postgresql://user:password@host:5432/dbname?sslmode=require"
 npm run db:seed
 ```
@@ -283,21 +283,21 @@ Regardez les logs du seed : il doit afficher `Seed terminé : 10 médicaments, 8
 Sur Vercel, dans le projet, cliquez sur **Domains** ou sur l’URL du déploiement, par exemple :
 
 ```
-https://medi-scan-ci.vercel.app
+https://pharmadispo-ci.vercel.app
 ```
 
 Ou cliquez sur l’URL générée dans le déploiement réussi.
 
 ### 7.2 Tester l’application
 
-- Ouvrez l’URL : vous devez voir la page d’accueil MediScan CI.
+- Ouvrez l’URL : vous devez voir la page d’accueil PharmaDispo CI.
 - Tapez `paracétamol` dans la barre de recherche.
 - Pour tester la connexion : `/auth/signin` → entrez `+225 07 00 00 00 00` (pharmacien) → le code OTP s’affiche (simulé, en dev ou via un SMS réel si vous l’avez configuré) → saisissez le code → vous arrivez sur `/pharmacien/dashboard`.
 - Testez l’admin : `+225 07 99 99 99 99` → `/admin`.
 
 ### 7.3 (Optionnel) Personnaliser le domaine
 
-Dans Vercel : **Settings → Domains** → **Add** → saisissez votre domaine (ex. `medi-scan-ci.com`) → suivez les instructions DNS.
+Dans Vercel : **Settings → Domains** → **Add** → saisissez votre domaine (ex. `pharmadispo-ci.com`) → suivez les instructions DNS.
 
 ---
 

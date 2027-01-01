@@ -6,7 +6,7 @@ export default function CGU() {
       <div className="prose prose-slate max-w-none">
         <h2>1. Objet</h2>
         <p>
-          MediScan CI est une plateforme d'information permettant de consulter la disponibilité et les prix des médicaments dans les pharmacies de Côte d'Ivoire. Aucune vente ni livraison de médicaments n'est effectuée sur ce site.
+          PharmaDispo CI est une plateforme d'information permettant de consulter la disponibilité et les prix des médicaments dans les pharmacies de Côte d'Ivoire. Aucune vente ni livraison de médicaments n'est effectuée sur ce site.
         </p>
 
         <h2>2. Données fournies</h2>
@@ -26,7 +26,7 @@ export default function CGU() {
 
         <h2>5. Responsabilité</h2>
         <p>
-          MediScan CI ne saurait être tenue responsable en cas d'erreur, d'omission ou de rupture de stock constatée en officine.
+          PharmaDispo CI ne saurait être tenue responsable en cas d'erreur, d'omission ou de rupture de stock constatée en officine.
         </p>
 
         <h2>6. Contact</h2>

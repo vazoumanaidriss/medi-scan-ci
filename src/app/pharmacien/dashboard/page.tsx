@@ -74,7 +74,7 @@ export default async function PharmacienDashboard() {
 
       {pharmacy?.verificationStatus === 'pending_verification' && (
         <div className="bg-amber-100 border border-amber-300 text-amber-950 rounded-2xl p-4 mb-6">
-          <h2 className="font-bold text-lg mb-1">Votre officine est en cours de vérification par l’équipe MediScan CI</h2>
+          <h2 className="font-bold text-lg mb-1">Votre officine est en cours de vérification par l’équipe PharmaDispo CI</h2>
           <p className="text-sm">
             Vous pouvez déjà préparer vos stocks et vos prix ci-dessous ; ils seront visibles publiquement dès validation.
           </p>

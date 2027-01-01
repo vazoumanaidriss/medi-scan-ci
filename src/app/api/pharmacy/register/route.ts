@@ -105,7 +105,7 @@ export async function POST(req: Request) {
 
     const res = NextResponse.json({
       ok: true,
-      message: "Inscription enregistrée. Votre compte sera vérifié par l'équipe MediScan CI (ONPCI inclus).",
+      message: "Inscription enregistrée. Votre compte sera vérifié par l'équipe PharmaDispo CI (ONPCI inclus).",
       pharmacyId: pharmacy.id,
       user: { id: user.id, email: user.email, role: user.role },
     })

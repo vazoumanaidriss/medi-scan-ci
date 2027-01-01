@@ -286,7 +286,7 @@ export default async function Home({
                         )}
                         {p.whatsapp && (
                           <a
-                            href={`https://wa.me/${p.whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Bonjour, j'ai vu votre pharmacie sur MediScan CI. Avez-vous des médicaments disponibles en stock ?`)}`}
+                            href={`https://wa.me/${p.whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Bonjour, j'ai vu votre pharmacie sur PharmaDispo CI. Avez-vous des médicaments disponibles en stock ?`)}`}
                             target="_blank"
                             rel="noopener"
                             className="bg-green-600 text-white px-3 py-1 rounded-lg hover:bg-green-700"

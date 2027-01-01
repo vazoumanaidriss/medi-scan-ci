@@ -116,7 +116,7 @@ async function main() {
   try {
     res = await fetch(OVERPASS_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'MediScanCI/1.0 (dev)' },
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'PharmaDispoCI/1.0 (dev)' },
       body: `data=${encodeURIComponent(OVERPASS_QUERY)}`,
     })
   } catch (e) {

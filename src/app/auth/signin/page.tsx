@@ -45,7 +45,7 @@ export default function SignInPage() {
     <div className="min-h-screen flex items-center justify-center bg-slate-50">
       <div className="w-full max-w-md p-6">
         <div className="bg-white rounded-2xl shadow-sm border p-8">
-          <h2 className="text-2xl font-bold mb-2">Connexion MediScan CI</h2>
+          <h2 className="text-2xl font-bold mb-2">Connexion PharmaDispo CI</h2>
           <p className="text-slate-600 mb-6">
             Connectez-vous avec votre email et mot de passe.
           </p>

@@ -7,7 +7,7 @@ import { getCurrentUser } from '@/lib/auth'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'MediScan CI | Prix et disponibilité des médicaments en temps réel',
+  title: 'PharmaDispo CI | Prix et disponibilité des médicaments en temps réel',
   description: 'Trouvez un médicament dans les pharmacies d’Abidjan et de Côte d’Ivoire. Prix, stock et statut de garde à l’instant T.',
 }
 
@@ -25,7 +25,7 @@ export default async function RootLayout({
         <footer className="bg-white border-t mt-12 py-6 text-sm text-slate-600">
           <div className="max-w-6xl mx-auto px-4 flex flex-col md:flex-row justify-between gap-4">
             <div>
-              <p className="font-medium">MediScan CI</p>
+              <p className="font-medium">PharmaDispo CI</p>
               <p className="text-xs text-slate-500 mt-1">Plateforme d'information et d'orientation. Aucune vente ni livraison directe de médicaments.</p>
             </div>
             <nav className="flex gap-4 flex-wrap text-xs">

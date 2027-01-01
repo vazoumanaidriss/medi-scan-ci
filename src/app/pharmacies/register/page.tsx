@@ -123,7 +123,7 @@ export default function RegisterPharmacy() {
       <div className="bg-white rounded-2xl shadow-sm border p-6 md:p-8">
         <h1 className="text-2xl font-bold mb-2">Inscription de votre pharmacie</h1>
         <p className="text-slate-600 mb-6">
-          Votre compte sera créé avec le statut « En attente de validation ». Il sera activé par l’équipe MediScan CI après vérification.
+          Votre compte sera créé avec le statut « En attente de validation ». Il sera activé par l’équipe PharmaDispo CI après vérification.
         </p>
 
         <form onSubmit={submit} className="space-y-4">
