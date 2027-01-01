@@ -2,8 +2,38 @@
 
 import { useState } from 'react'
 
-export default function Header() {
+type User = { id: string; email?: string | null; role: string }
+
+export default function Header({ user }: { user: User | null }) {
   const [open, setOpen] = useState(false)
+  const loggedIn = !!user
+
+  const closeAnd = () => setOpen(false)
+
+  async function logout() {
+    try {
+      await fetch('/api/auth/signout', { method: 'POST' })
+    } catch {}
+    window.location.href = '/'
+  }
+
+  const links = (
+    <>
+      <a href="/pharmacies" className="text-slate-600 hover:text-teal-700">Pharmacies</a>
+      {loggedIn ? (
+        <>
+          <a href="/dashboard" className="text-teal-700 font-medium hover:underline">Mon tableau de bord</a>
+          <button
+            type="button"
+            onClick={logout}
+            className="text-rose-600 hover:text-rose-700 font-medium"
+          >
+            Déconnexion
+          </button>
+        </>
+      ) : null}
+    </>
+  )
 
   return (
     <header className="bg-white border-b sticky top-0 z-20 overflow-x-hidden">
@@ -14,10 +44,27 @@ export default function Header() {
         </a>
 
         {/* Desktop nav */}
-        <nav className="hidden md:flex gap-4 text-sm">
+        <nav className="hidden md:flex md:items-center md:gap-4 text-sm">
           <a href="/pharmacies" className="text-slate-600 hover:text-teal-700">Pharmacies</a>
-          <a href="/auth/signin" className="text-slate-600 hover:text-teal-700">Connexion</a>
-          <a href="/pharmacien/dashboard" className="text-teal-700 font-medium hover:underline">Espace pharmacien</a>
+          {loggedIn ? (
+            <>
+              <a href="/dashboard" className="text-teal-700 font-medium hover:underline">Mon tableau de bord</a>
+              <button
+                type="button"
+                onClick={logout}
+                className="text-rose-600 hover:text-rose-700 font-medium"
+              >
+                Déconnexion
+              </button>
+            </>
+          ) : (
+            <a
+              href="/login"
+              className="bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700"
+            >
+              Espace pharmacien
+            </a>
+          )}
         </nav>
 
         {/* Mobile hamburger */}
@@ -36,9 +83,15 @@ export default function Header() {
       {open && (
         <nav className="md:hidden border-t bg-white">
           <div className="max-w-6xl mx-auto px-4 py-2 flex flex-col gap-1 text-sm">
-            <a href="/pharmacies" className="py-2 text-slate-600 hover:text-teal-700" onClick={() => setOpen(false)}>Pharmacies</a>
-            <a href="/auth/signin" className="py-2 text-slate-600 hover:text-teal-700" onClick={() => setOpen(false)}>Connexion</a>
-            <a href="/pharmacien/dashboard" className="py-2 text-teal-700 font-medium hover:underline" onClick={() => setOpen(false)}>Espace pharmacien</a>
+            <a href="/pharmacies" className="py-2 text-slate-600 hover:text-teal-700" onClick={closeAnd}>Pharmacies</a>
+            {loggedIn ? (
+              <>
+                <a href="/dashboard" className="py-2 text-teal-700 font-medium hover:underline" onClick={closeAnd}>Mon tableau de bord</a>
+                <button type="button" onClick={logout} className="py-2 text-left text-rose-600 hover:text-rose-700 font-medium">Déconnexion</button>
+              </>
+            ) : (
+              <a href="/login" className="py-2 text-teal-700 font-medium hover:underline" onClick={closeAnd}>Espace pharmacien</a>
+            )}
           </div>
         </nav>
       )}

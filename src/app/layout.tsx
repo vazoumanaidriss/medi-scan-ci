@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
 import Header from '@/components/header'
+import { getCurrentUser } from '@/lib/auth'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -10,15 +11,16 @@ export const metadata: Metadata = {
   description: 'Trouvez un médicament dans les pharmacies d’Abidjan et de Côte d’Ivoire. Prix, stock et statut de garde à l’instant T.',
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const user = await getCurrentUser()
   return (
     <html lang="fr">
       <body className={`${inter.className} overflow-x-hidden`}>
-        <Header />
+        <Header user={user} />
         {children}
         <footer className="bg-white border-t mt-12 py-6 text-sm text-slate-600">
           <div className="max-w-6xl mx-auto px-4 flex flex-col md:flex-row justify-between gap-4">
