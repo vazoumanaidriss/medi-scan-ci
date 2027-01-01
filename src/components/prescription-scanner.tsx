@@ -38,7 +38,8 @@ export default function PrescriptionScanner({
 
       const data = await res.json()
       if (!res.ok) {
-        throw new Error(data?.error ?? 'Erreur scan')
+        const detail = data?.detail ? `\n${String(data.detail).slice(0, 500)}` : ''
+        throw new Error(`${data?.error ?? 'Erreur scan'}${detail}`)
       }
 
       const meds: string[] = data.medications ?? []

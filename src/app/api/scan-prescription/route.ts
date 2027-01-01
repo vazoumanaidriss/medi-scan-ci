@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 
 export const runtime = 'nodejs'
 
-const MODEL = 'gemini-2.5-flash'
+const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash'
 
 export async function POST(req: Request) {
   try {
@@ -15,7 +15,7 @@ export async function POST(req: Request) {
 
     const apiKey = process.env.GEMINI_API_KEY
     if (!apiKey) {
-      return NextResponse.json({ error: 'GEMINI_API_KEY manquante' }, { status: 500 })
+      return NextResponse.json({ error: 'GEMINI_API_KEY manquante sur Vercel' }, { status: 500 })
     }
 
     const mt = mimeType || 'image/jpeg'
@@ -43,21 +43,20 @@ export async function POST(req: Request) {
 
     if (!res.ok) {
       const errText = await res.text()
-      return NextResponse.json({ error: 'Gemini erreur', detail: errText }, { status: 502 })
+      return NextResponse.json(
+        { error: 'Gemini erreur', detail: errText.slice(0, 2000), status: res.status, model: MODEL },
+        { status: 502 }
+      )
     }
 
     const data = await res.json()
-    const text =
-      data?.candidates?.[0]?.content?.parts?.[0]?.text ?? '[]'
+    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? '[]'
 
     let medications: string[] = []
     try {
       const parsed = JSON.parse(text)
-      if (Array.isArray(parsed)) {
-        medications = parsed.filter((x: any) => typeof x === 'string')
-      }
+      if (Array.isArray(parsed)) medications = parsed.filter((x: any) => typeof x === 'string')
     } catch {
-      // fallback: extract between brackets
       const m = text.match(/\[[\s\S]*\]/)
       if (m) {
         try {
