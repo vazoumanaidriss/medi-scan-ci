@@ -1,13 +1,6 @@
 const { PrismaClient } = require('@prisma/client')
 const prisma = new PrismaClient()
 
-// Re-use the Overpass import logic
-require('./import-osm-pharmacies.js')
-
-// But we also need to insert 50 medications. Let's do it separately.
-// Actually, import-osm-pharmacies.js runs main() on require. We need a combined script.
-
-// Let's just re-implement here to avoid double execution.
 const OVERPASS_URL = 'https://overpass-api.de/api/interpreter'
 const OVERPASS_QUERY = `
 [out:json][timeout:60];
@@ -124,7 +117,7 @@ async function main() {
   try {
     res = await fetch(OVERPASS_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'MediScanCI/1.0 (dev)' },
       body: `data=${encodeURIComponent(OVERPASS_QUERY)}`,
     })
   } catch (e) {
