@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation'
 import { getCurrentUser } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { PharmacyCard } from '@/components/pharmacy-card'
@@ -6,9 +7,10 @@ import GardeToggle from '@/components/garde-toggle'
 export default async function PharmacienDashboard() {
   const user = await getCurrentUser()
 
-  if (!user || (user.role !== 'pharmacien' && user.role !== 'admin')) {
-    return null // middleware gère la redirection
-  }
+  // Ne rediriger vers /auth/signin QUE si l'utilisateur n'est pas connecté.
+  // Une pharmacie en pending_verification garde l'accès au tableau de bord.
+  if (!user) redirect('/auth/signin')
+  if (user.role !== 'pharmacien' && user.role !== 'admin') redirect('/auth/signin')
 
   let pharmacy: any = null
   let listings: any[] = []
@@ -73,10 +75,10 @@ export default async function PharmacienDashboard() {
       </div>
 
       {pharmacy?.verificationStatus === 'pending_verification' && (
-        <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl p-4 mb-6">
-          <h2 className="font-bold text-lg mb-1">Compte en attente de vérification par MediScan CI</h2>
+        <div className="bg-amber-100 border border-amber-300 text-amber-950 rounded-2xl p-4 mb-6">
+          <h2 className="font-bold text-lg mb-1">Votre officine est en cours de vérification par l’équipe MediScan CI</h2>
           <p className="text-sm">
-            Votre pharmacie est en attente de validation. Vous pouvez préparer votre catalogue de stocks en mode brouillon dès maintenant ; il sera publié dès que l’équipe MediScan CI aura validé votre compte.
+            Vous pouvez déjà préparer vos stocks et vos prix ci-dessous ; ils seront visibles publiquement dès validation.
           </p>
         </div>
       )}
