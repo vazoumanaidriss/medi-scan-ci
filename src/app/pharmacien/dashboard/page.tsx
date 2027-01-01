@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { getCurrentUser } from '@/lib/auth'
 import { db } from '@/lib/db'
 import GardeToggle from '@/components/garde-toggle'
+import SignOutButton from '@/components/sign-out-button'
 
 export default async function PharmacienDashboard() {
   let user: any = null
@@ -67,21 +68,7 @@ export default async function PharmacienDashboard() {
           <a href="/pharmacien/analytics" className="bg-teal-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-teal-700">
             Statistiques
           </a>
-          <form
-            action="/api/auth/signout"
-            method="POST"
-            onSubmit={(e) => {
-              e.preventDefault()
-              fetch('/api/auth/signout', { method: 'POST' }).then(() => {
-                window.location.href = '/'
-              })
-            }}
-            className="inline"
-          >
-            <button type="submit" className="text-slate-600 text-sm hover:underline">
-              Déconnexion
-            </button>
-          </form>
+          <SignOutButton />
         </div>
       </div>
 
