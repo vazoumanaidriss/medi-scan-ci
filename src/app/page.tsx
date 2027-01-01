@@ -281,9 +281,9 @@ export default async function Home({
                         </div>
                         <div className="flex items-center gap-2 text-xs">
                           <span
-                            className="px-2 py-0.5 rounded bg-blue-100 text-blue-700 font-bold"
+                            className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-bold text-[10px]"
                           >
-                            🏪 Annuaire OSM
+                            Annuaire • Appeler pour vérifier le stock
                           </span>
                           {p.distance != null && (
                             <span className="text-slate-500">
@@ -299,6 +299,16 @@ export default async function Home({
                             className="bg-teal-600 text-white px-3 py-1 rounded-lg hover:bg-teal-700"
                           >
                             📞 Appeler
+                          </a>
+                        )}
+                        {p.whatsapp && (
+                          <a
+                            href={`https://wa.me/${p.whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Bonjour, j'ai vu votre pharmacie sur MediScan CI. Avez-vous des médicaments disponibles en stock ?`)}`}
+                            target="_blank"
+                            rel="noopener"
+                            className="bg-green-600 text-white px-3 py-1 rounded-lg hover:bg-green-700"
+                          >
+                            💬 WhatsApp
                           </a>
                         )}
                         {(p.lat && p.lng) && (

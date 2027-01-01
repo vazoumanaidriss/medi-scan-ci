@@ -62,7 +62,7 @@ export function PharmacyCard({ pharmacy }: PharmacyCardProps) {
         ) : null}
         {pharmacy.whatsapp ? (
           <a
-            href={`https://wa.me/${pharmacy.whatsapp.replace(/[^0-9]/g, '')}`}
+            href={`https://wa.me/${pharmacy.whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Bonjour, j'ai vu votre pharmacie sur MediScan CI. Avez-vous des médicaments disponibles en stock ?`)}`}
             target="_blank"
             rel="noopener"
             className="bg-green-600 text-white px-3 py-2 rounded-xl text-sm hover:bg-green-700"
