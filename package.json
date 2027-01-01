@@ -12,6 +12,7 @@
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx seed.ts",
+    "import:osm": "node scripts/import-osm-pharmacies.js",
     "studio": "prisma studio"
   },
   "dependencies": {

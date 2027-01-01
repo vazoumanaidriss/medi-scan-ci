@@ -42,8 +42,8 @@ export default async function Home({
         listings: {
           include: { pharmacy: true },
           where: commune
-            ? { pharmacy: { commune, verificationStatus: 'active' } }
-            : { pharmacy: { verificationStatus: 'active' } },
+            ? { pharmacy: { commune, verificationStatus: { in: ['active', 'directory'] } } }
+            : { pharmacy: { verificationStatus: { in: ['active', 'directory'] } } },
         },
         synonyms: true,
       },
@@ -114,6 +114,23 @@ export default async function Home({
     availabilityPercent:
       searchTerms.length > 0 ? Math.round((p.foundCount / searchTerms.length) * 100) : 0,
   }))
+
+  // Pharmacies annuaire (OSM) — affichées après les vérifiées
+  const directoryPharmacies = await db.pharmacy.findMany({
+    where: {
+      verificationStatus: 'directory',
+      ...(commune ? { commune } : {}),
+    },
+    orderBy: [{ commune: 'asc' }, { name: 'asc' }],
+    take: 20,
+  })
+
+  const directoryPharmaciesWithDistance = lat && lng
+    ? directoryPharmacies.map((p) => ({
+        ...p,
+        distance: p.lat && p.lng ? haversineKm(lat, lng, p.lat, p.lng) : null,
+      }))
+    : directoryPharmacies.map((p) => ({ ...p, distance: null }))
 
   // Tri : 100% disponibles d'abord, puis partiels, puis par distance
   pharmacyResults.sort((a: any, b: any) => {
@@ -242,6 +259,64 @@ export default async function Home({
                 </div>
               </div>
             ))}
+
+            {directoryPharmaciesWithDistance.length > 0 && (
+              <div className="space-y-3">
+                <h2 className="text-sm font-semibold text-slate-600 uppercase tracking-wider mb-2">
+                  🏪 Annuaire OSM — Pharmacies référencées (appeler pour vérifier le stock)
+                </h2>
+                <div className="space-y-2">
+                  {directoryPharmaciesWithDistance.map((p) => (
+                    <div
+                      key={p.id}
+                      className="bg-slate-50 rounded-xl border border-slate-200 p-4"
+                    >
+                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
+                        <div className="flex-1">
+                          <h3 className="font-bold text-sm text-slate-800">{p.name}</h3>
+                          <p className="text-xs text-slate-600">
+                            {p.address}, {p.commune}
+                            {p.quartier ? ` · ${p.quartier}` : ''}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2 text-xs">
+                          <span
+                            className="px-2 py-0.5 rounded bg-blue-100 text-blue-700 font-bold"
+                          >
+                            🏪 Annuaire OSM
+                          </span>
+                          {p.distance != null && (
+                            <span className="text-slate-500">
+                              {p.distance.toFixed(1)} km
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="mt-2 flex gap-2 flex-wrap text-xs">
+                        {p.phone && (
+                          <a
+                            href={`tel:${p.phone}`}
+                            className="bg-teal-600 text-white px-3 py-1 rounded-lg hover:bg-teal-700"
+                          >
+                            📞 Appeler
+                          </a>
+                        )}
+                        {(p.lat && p.lng) && (
+                          <a
+                            href={`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`}
+                            target="_blank"
+                            rel="noopener"
+                            className="bg-slate-600 text-white px-3 py-1 rounded-lg hover:bg-slate-700"
+                          >
+                            📍 Itinéraire
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         ) : (
           <div className="text-center text-slate-500 py-12">
