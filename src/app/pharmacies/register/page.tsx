@@ -33,6 +33,8 @@ export default function RegisterPharmacy() {
     pharmacistName: '',
     onpciNumber: '',
     insurances: '',
+    email: '',
+    password: '',
   })
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' }>({
@@ -59,6 +61,8 @@ export default function RegisterPharmacy() {
           pharmacistName: form.pharmacistName,
           onpciNumber: form.onpciNumber || undefined,
           insurances: form.insurances ? form.insurances.split(',').map((s) => s.trim()) : [],
+          email: form.email,
+          password: form.password,
         }),
       })
       const data = await res.json()
@@ -67,6 +71,7 @@ export default function RegisterPharmacy() {
       setForm({
         name: '', address: '', commune: '', quartier: '', phone: '', whatsapp: '',
         lat: '', lng: '', pharmacistName: '', onpciNumber: '', insurances: '',
+        email: '', password: '',
       })
     } catch (e: any) {
       setMessage({ text: e.message || 'Erreur lors de l\'inscription', type: 'error' })
@@ -224,6 +229,32 @@ export default function RegisterPharmacy() {
                 value={form.lng}
                 onChange={(e) => setForm({ ...form, lng: e.target.value })}
                 placeholder="-4.0696"
+                className="w-full border rounded-lg px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium mb-1">Email *</label>
+              <input
+                type="email"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                placeholder="pharmacien@exemple.com"
+                required
+                className="w-full border rounded-lg px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">Mot de passe *</label>
+              <input
+                type="password"
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                placeholder="••••••••"
+                required
+                minLength={6}
                 className="w-full border rounded-lg px-3 py-2 text-sm"
               />
             </div>

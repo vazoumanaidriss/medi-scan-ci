@@ -7,6 +7,8 @@ type PharmacyCardProps = {
     quartier: string | null
     phone: string | null
     whatsapp: string | null
+    lat: number | null
+    lng: number | null
     isGarde: boolean
     status: string
     listings: Array<{ id: string; quantityStatus: string; priceFcfa: number | null; medicationId: string }>
@@ -66,6 +68,16 @@ export function PharmacyCard({ pharmacy }: PharmacyCardProps) {
             className="bg-green-600 text-white px-3 py-2 rounded-xl text-sm hover:bg-green-700"
           >
             WhatsApp
+          </a>
+        ) : null}
+        {(pharmacy.lat && pharmacy.lng) ? (
+          <a
+            href={`https://www.google.com/maps/dir/?api=1&destination=${pharmacy.lat},${pharmacy.lng}`}
+            target="_blank"
+            rel="noopener"
+            className="bg-slate-600 text-white px-3 py-2 rounded-xl text-sm hover:bg-slate-700"
+          >
+            Itinéraire
           </a>
         ) : null}
       </div>

@@ -116,6 +116,8 @@ model Subscription {
 model User {
   id        String   @id @default(cuid())
   phone     String   @unique
+  email     String?  @unique
+  password  String?
   name      String?
   role      String   @default("patient") // patient | pharmacien | admin
   pharmacyId String?

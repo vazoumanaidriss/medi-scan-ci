@@ -3,20 +3,21 @@
 import { useState } from 'react'
 
 export default function SignInPage() {
-  const [phone, setPhone] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState<{ text: string; type: 'info' | 'success' | 'error' }>({ text: '', type: 'info' })
 
-  async function requestCode(e: React.FormEvent) {
+  async function login(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)
     setMessage({ text: '', type: 'info' })
 
     try {
-      const res = await fetch('/api/auth/request-otp', {
+      const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone }),
+        body: JSON.stringify({ email, password }),
       })
       const data = await res.json()
 
@@ -25,16 +26,10 @@ export default function SignInPage() {
         return
       }
 
-      setMessage({ text: data.message, type: 'success' })
-      sessionStorage.setItem('ms_phone', phone)
-      if (data.devCode) {
-        setMessage({ text: `${data.message} Code: ${data.devCode}`, type: 'success' })
-        setTimeout(() => {
-          window.location.href = '/auth/verify'
-        }, 2000)
-      } else {
-        window.location.href = '/auth/verify'
-      }
+      setMessage({ text: 'Connexion réussie !', type: 'success' })
+      setTimeout(() => {
+        window.location.href = '/'
+      }, 1000)
     } catch {
       setMessage({ text: 'Erreur réseau', type: 'error' })
     } finally {
@@ -48,19 +43,31 @@ export default function SignInPage() {
         <div className="bg-white rounded-2xl shadow-sm border p-8">
           <h2 className="text-2xl font-bold mb-2">Connexion MediScan CI</h2>
           <p className="text-slate-600 mb-6">
-            Entrez votre numéro de téléphone pour recevoir un code de connexion.
+            Connectez-vous avec votre email et mot de passe.
           </p>
 
-          <form onSubmit={requestCode} className="space-y-4">
+          <form onSubmit={login} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">
-                Numéro de téléphone
+                Email
               </label>
               <input
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="+225 07 00 00 00 00"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="vous@exemple.com"
+                className="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Mot de passe
+              </label>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
                 className="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none"
               />
             </div>
@@ -70,7 +77,7 @@ export default function SignInPage() {
               disabled={loading}
               className="w-full bg-teal-600 text-white font-semibold py-3 rounded-xl disabled:opacity-60 hover:bg-teal-700"
             >
-              {loading ? 'Envoi…' : 'Recevoir le code'}
+              {loading ? 'Connexion…' : 'Se connecter'}
             </button>
           </form>
 
@@ -85,7 +92,10 @@ export default function SignInPage() {
           )}
 
           <p className="mt-6 text-xs text-slate-500 text-center">
-            En développement, le code s'affiche dans la console du serveur.
+            Pas encore de compte ?{' '}
+            <a href="/auth/signup" className="text-teal-600 hover:underline">
+              Créer un compte
+            </a>
           </p>
         </div>
       </div>

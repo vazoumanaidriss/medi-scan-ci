@@ -38,7 +38,7 @@ export default async function PharmaciesList({
           + Inscrire ma pharmacie
         </a>
         <nav className="flex gap-2 flex-wrap">
-        {['Yopougon', 'Cocody', 'Marcory', 'Plateau', 'Treichville', 'Abobo', 'Adjamé', 'Koumassi', 'Port-Bouët', 'Bingerville'].map((c) => (
+        {['Yopougon', 'Cocody', 'Marcory', 'Plateau', 'Treichville', 'Abobo', 'Adjamé', 'Koumassi', 'Port-Bouët', 'Bingerville', 'Bouaké', 'Yamoussoukro', 'San-Pédro', 'Korhogo', 'Daloa'].map((c) => (
           <Link
             key={c}
             href={`/pharmacies?commune=${encodeURIComponent(c)}${garde ? '&garde=1' : ''}${q ? `&q=${encodeURIComponent(q)}` : ''}`}

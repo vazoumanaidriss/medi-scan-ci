@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { db } from '@/lib/db'
+import bcrypt from 'bcryptjs'
 
 const schema = z.object({
   name: z.string().min(2, 'Nom requis'),
@@ -14,6 +15,8 @@ const schema = z.object({
   pharmacistName: z.string().min(2, 'Nom du pharmacien requis'),
   onpciNumber: z.string().optional(),
   insurances: z.array(z.string()).optional(),
+  email: z.string().email('Email invalide'),
+  password: z.string().min(6, 'Mot de passe trop court (6 caractères minimum)'),
 })
 
 export async function POST(req: Request) {
@@ -37,10 +40,14 @@ export async function POST(req: Request) {
       },
     })
 
+    const hashed = await bcrypt.hash(data.password, 10)
+
     // Créer l'utilisateur pharmacien lié
     await db.user.create({
       data: {
         phone: data.phone,
+        email: data.email,
+        password: hashed,
         name: data.pharmacistName,
         role: 'pharmacien',
         pharmacyId: pharmacy.id,
