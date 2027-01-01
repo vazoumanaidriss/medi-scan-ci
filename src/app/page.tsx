@@ -131,8 +131,8 @@ export default async function Home({
   return (
     <main className="min-h-screen">
       <header className="bg-teal-700 text-white">
-        <div className="max-w-6xl mx-auto px-4 py-8">
-          <h1 className="text-2xl md:text-4xl font-bold">
+        <div className="max-w-6xl mx-auto px-4 py-4 md:py-8">
+          <h1 className="text-xl sm:text-2xl md:text-4xl font-bold">
             Le médicament existe-t-il… et à quel prix, maintenant ?
           </h1>
           <p className="mt-2 text-teal-100 max-w-2xl">
@@ -147,7 +147,7 @@ export default async function Home({
         </div>
       </header>
 
-      <section className="max-w-6xl mx-auto px-4 py-8">
+      <section className="max-w-6xl mx-auto px-4 py-4 md:py-8">
         {q ? (
           <div className="space-y-4">
             <h2 className="font-semibold text-lg">
