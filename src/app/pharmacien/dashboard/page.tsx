@@ -1,41 +1,52 @@
 import { redirect } from 'next/navigation'
 import { getCurrentUser } from '@/lib/auth'
 import { db } from '@/lib/db'
-import { PharmacyCard } from '@/components/pharmacy-card'
 import GardeToggle from '@/components/garde-toggle'
 
 export default async function PharmacienDashboard() {
-  const user = await getCurrentUser()
+  let user: any = null
+  try {
+    user = await getCurrentUser()
+  } catch {
+    user = null
+  }
 
-  // Ne rediriger vers /auth/signin QUE si l'utilisateur n'est pas connecté.
-  // Une pharmacie en pending_verification garde l'accès au tableau de bord.
   if (!user) redirect('/auth/signin')
   if (user.role !== 'pharmacien' && user.role !== 'admin') redirect('/auth/signin')
 
   let pharmacy: any = null
   let listings: any[] = []
 
-  if (user.pharmacyId) {
-    pharmacy = await db.pharmacy.findUnique({
-      where: { id: user.pharmacyId },
-      include: {
-        listings: {
-          include: { medication: true },
-          orderBy: { lastUpdated: 'desc' },
-        },
-      },
-    })
-
-    // Expiration automatique du statut de garde
-    if (pharmacy?.gardeUntil && new Date(pharmacy.gardeUntil) <= new Date()) {
-      pharmacy = await db.pharmacy.update({
+  try {
+    if (user?.pharmacyId) {
+      pharmacy = await db.pharmacy.findUnique({
         where: { id: user.pharmacyId },
-        data: { isGarde: false, gardeUntil: null },
+        include: {
+          listings: {
+            include: { medication: true },
+            orderBy: { lastUpdated: 'desc' },
+          },
+        },
       })
-    }
 
-    listings = pharmacy?.listings ?? []
+      // Expiration automatique du statut de garde
+      if (pharmacy?.gardeUntil && new Date(pharmacy.gardeUntil) <= new Date()) {
+        pharmacy = await db.pharmacy.update({
+          where: { id: user.pharmacyId },
+          data: { isGarde: false, gardeUntil: null },
+        })
+      }
+
+      listings = pharmacy?.listings ?? []
+    }
+  } catch {
+    pharmacy = null
+    listings = []
   }
+
+  // Sérialise les dates pour les Client Components
+  const gardeUntilIso = pharmacy?.gardeUntil ? new Date(pharmacy.gardeUntil).toISOString() : null
+  const updatedAtText = pharmacy?.updatedAt ? new Date(pharmacy.updatedAt).toLocaleDateString('fr-FR') : '—'
 
   return (
     <main className="max-w-6xl mx-auto px-4 py-8">
@@ -89,6 +100,9 @@ export default async function PharmacienDashboard() {
           <p className="text-slate-600">
             Aucun établissement n’est associé à votre compte pour le moment.
           </p>
+          <a href="/dashboard" className="inline-block mt-3 bg-teal-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-teal-700">
+            Compléter les informations de mon officine
+          </a>
         </div>
       )}
 
@@ -110,8 +124,8 @@ export default async function PharmacienDashboard() {
                 <span className="text-slate-500 block text-xs uppercase">Statut de garde</span>
                 <GardeToggle
                   pharmacyId={pharmacy.id}
-                  isGarde={pharmacy.isGarde}
-                  gardeUntil={pharmacy.gardeUntil}
+                  isGarde={!!pharmacy.isGarde}
+                  gardeUntil={gardeUntilIso}
                 />
               </div>
               <div className="border rounded-xl p-3">
@@ -120,13 +134,11 @@ export default async function PharmacienDashboard() {
               </div>
               <div className="border rounded-xl p-3">
                 <span className="text-slate-500 block text-xs uppercase">Abonnement</span>
-                <span className="font-medium">{pharmacy.subscriptionPlan}</span>
+                <span className="font-medium">{pharmacy.subscriptionPlan || 'demo'}</span>
               </div>
               <div className="border rounded-xl p-3">
                 <span className="text-slate-500 block text-xs uppercase">Dernière mise à jour</span>
-                <span className="font-medium">
-                  {pharmacy.updatedAt.toLocaleDateString('fr-FR')}
-                </span>
+                <span className="font-medium">{updatedAtText}</span>
               </div>
             </div>
           </div>
@@ -151,7 +163,7 @@ export default async function PharmacienDashboard() {
                   <tbody className="divide-y">
                     {listings.map((l) => (
                       <tr key={l.id} className="text-slate-700">
-                        <td className="py-3 font-medium">{l.medication.name} {l.medication.dosage}</td>
+                        <td className="py-3 font-medium">{l?.medication?.name} {l?.medication?.dosage}</td>
                         <td className="py-3">
                           <span
                             className={`px-2 py-0.5 rounded text-[10px] font-bold ${
@@ -162,14 +174,14 @@ export default async function PharmacienDashboard() {
                                 : 'bg-amber-100 text-amber-700'
                             }`}
                           >
-                            {l.quantityStatus.replace('_', ' ')}
+                            {(l.quantityStatus || '').replace('_', ' ')}
                           </span>
                         </td>
                         <td className="py-3 text-right font-medium">
                           {l.priceFcfa ? l.priceFcfa.toLocaleString('fr-FR') : '—'}
                         </td>
                         <td className="py-3 text-xs text-slate-500">
-                          {new Date(l.lastUpdated).toLocaleString('fr-FR')}
+                          {l.lastUpdated ? new Date(l.lastUpdated).toLocaleString('fr-FR') : '—'}
                         </td>
                       </tr>
                     ))}

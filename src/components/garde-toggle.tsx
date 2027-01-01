@@ -9,7 +9,7 @@ export default function GardeToggle({
 }: {
   pharmacyId: string
   isGarde: boolean
-  gardeUntil: Date | null
+  gardeUntil: string | null
 }) {
   const [saving, setSaving] = useState(false)
   const [active, setActive] = useState(isGarde)

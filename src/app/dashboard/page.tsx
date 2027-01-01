@@ -3,14 +3,20 @@ import { getCurrentUser } from '@/lib/auth'
 import OnboardingPharmacy from '@/components/onboarding-pharmacy'
 
 export default async function DashboardPage() {
-  const user = await getCurrentUser()
+  let user: any = null
+  try {
+    user = await getCurrentUser()
+  } catch {
+    user = null
+  }
+
   if (!user) redirect('/auth/signin')
 
   if (user.role === 'admin' || user.role === 'super_admin') redirect('/admin')
 
-  // Utilisateur sans pharmacie associée → onboarding (pas de redirect vers /)
+  // Utilisateur sans pharmacie associée → onboarding (plus de redirect vers /)
   if (!user.pharmacyId) return <OnboardingPharmacy />
 
-  // Pharmacie liée → espace de gestion
+  // Pharmacie liée (même pending_verification) → espace de gestion
   redirect('/pharmacien/dashboard')
 }

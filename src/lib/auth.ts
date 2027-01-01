@@ -39,7 +39,11 @@ export async function getSession() {
 export async function getCurrentUser() {
   const session = await getSession()
   if (!session) return null
-  return db.user.findUnique({ where: { id: session.userId } })
+  try {
+    return await db.user.findUnique({ where: { id: session.userId } })
+  } catch {
+    return null
+  }
 }
 
 export function setSessionCookie(token: string) {
