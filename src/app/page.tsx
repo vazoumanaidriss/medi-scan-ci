@@ -1,5 +1,6 @@
 import { db } from '@/lib/db'
 import { haversineKm } from '@/lib/geo'
+import { searchMedicationsAccentTolerant } from '@/lib/search'
 import SearchBar from '@/components/search-bar'
 import StockAlertForm from '@/components/stock-alert-form'
 
@@ -30,25 +31,7 @@ export default async function Home({
   // Recherche des médicaments correspondant à chaque terme
   let matchedMedications: any[] = []
   if (searchTerms.length > 0) {
-    matchedMedications = await db.medication.findMany({
-      where: {
-        OR: searchTerms.flatMap((term) => [
-          { name: { contains: term, mode: 'insensitive' } },
-          { inn: { contains: term, mode: 'insensitive' } },
-          { synonyms: { some: { synonym: { contains: term, mode: 'insensitive' } } } },
-        ]),
-      },
-      include: {
-        listings: {
-          include: { pharmacy: true },
-          where: commune
-            ? { pharmacy: { commune, verificationStatus: { in: ['active', 'directory'] } } }
-            : { pharmacy: { verificationStatus: { in: ['active', 'directory'] } } },
-        },
-        synonyms: true,
-      },
-      take: 50,
-    })
+    matchedMedications = await searchMedicationsAccentTolerant(searchTerms, commune || undefined, 50)
   }
 
   // Filtre stock / garde
