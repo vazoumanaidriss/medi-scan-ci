@@ -1,5 +1,5 @@
 import { db } from '@/lib/db'
-import { haversineKm } from '@/components/use-geolocation'
+import { haversineKm } from '@/lib/geo'
 import SearchBar from '@/components/search-bar'
 import StockAlertForm from '@/components/stock-alert-form'
 
