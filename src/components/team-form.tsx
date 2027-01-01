@@ -36,7 +36,7 @@ export default function TeamForm() {
   }
 
   return (
-    <form onSubmit={submit} className="grid sm:grid-cols-2 gap-4">
+    <form onSubmit={submit} className="flex flex-col gap-3 md:flex-row md:flex-wrap">
       <div className="flex flex-col gap-2">
         <label className="text-xs font-medium text-slate-700">Téléphone *</label>
         <input
@@ -57,7 +57,7 @@ export default function TeamForm() {
           className="border rounded-lg px-3 py-2 text-sm"
         />
       </div>
-      <div className="col-span-2 flex gap-2 items-center">
+      <div className="flex gap-2 items-center w-full">
         <button
           type="submit"
           disabled={saving}
@@ -69,7 +69,7 @@ export default function TeamForm() {
       </div>
       {message.text && (
         <div
-          className={`col-span-2 p-2 rounded-lg text-sm text-center ${
+          className={`w-full p-2 rounded-lg text-sm text-center ${
             message.type === 'success'
               ? 'bg-teal-100 text-teal-800'
               : 'bg-rose-100 text-rose-800'

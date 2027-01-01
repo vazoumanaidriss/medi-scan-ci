@@ -1,6 +1,7 @@
 import { getCurrentUser } from '@/lib/auth'
 import { db } from '@/lib/db'
 import TeamForm from '@/components/team-form'
+import TeamMembersTable from '@/components/team-members-table'
 
 export default async function PharmacienTeamPage() {
   const user = await getCurrentUser()
@@ -47,61 +48,8 @@ export default async function PharmacienTeamPage() {
         </a>
       </div>
 
-      <div className="bg-white rounded-2xl shadow-sm border p-6">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-left text-slate-500 border-b">
-              <th className="pb-3">Nom</th>
-              <th className="pb-3">Téléphone</th>
-              <th className="pb-3">Rôle</th>
-              <th className="pb-3">Créé le</th>
-              <th className="pb-3 text-right">Action</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {members.map((m) => (
-              <tr key={m.id} className="text-slate-700">
-                <td className="py-3 font-medium">{m.name || '—'}</td>
-                <td className="py-3">{m.phone}</td>
-                <td className="py-3">
-                  <span
-                    className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                      m.role === 'pharmacien'
-                        ? 'bg-teal-100 text-teal-700'
-                        : 'bg-slate-100 text-slate-700'
-                    }`}
-                  >
-                    {m.role.charAt(0).toUpperCase() + m.role.slice(1)}
-                  </span>
-                </td>
-                <td className="py-3 text-xs text-slate-500">
-                  {new Date(m.createdAt).toLocaleDateString('fr-FR')}
-                </td>
-                <td className="py-3 text-right">
-                  {m.role !== 'pharmacien' && (
-                    <button
-                      onClick={() => {
-                        if (
-                          confirm(
-                            `Supprimer le compte ${m.name || m.phone} ?`
-                          )
-                        ) {
-                          fetch(
-                            `/api/pharmacien/team?id=${m.id}`,
-                            { method: 'DELETE' }
-                          ).then(() => window.location.reload())
-                        }
-                      }}
-                      className="text-xs text-rose-600 hover:underline"
-                    >
-                      Supprimer
-                    </button>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="bg-white rounded-2xl shadow-sm border p-6 max-w-full overflow-x-hidden">
+        <TeamMembersTable members={members.map((m) => ({ ...m, createdAt: m.createdAt.toISOString() }))} />
       </div>
 
       {user.role === 'pharmacien' && (

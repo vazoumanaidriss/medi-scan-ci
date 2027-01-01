@@ -58,14 +58,14 @@ export default async function PharmacienDashboard() {
             Gérez votre stock, vos prix et votre statut de garde.
           </p>
         </div>
-        <div className="flex gap-2">
-          <a href="/pharmacien/stock" className="bg-teal-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-teal-700">
+        <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+          <a href="/pharmacien/stock" className="bg-teal-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-teal-700 text-center">
             Mettre à jour le stock
           </a>
-          <a href="/pharmacien/team" className="bg-slate-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-slate-700">
+          <a href="/pharmacien/team" className="bg-slate-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-slate-700 text-center">
             Gérer l'équipe
           </a>
-          <a href="/pharmacien/analytics" className="bg-teal-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-teal-700">
+          <a href="/pharmacien/analytics" className="bg-teal-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-teal-700 text-center">
             Statistiques
           </a>
           <SignOutButton />
@@ -121,7 +121,13 @@ export default async function PharmacienDashboard() {
               </div>
               <div className="border rounded-xl p-3">
                 <span className="text-slate-500 block text-xs uppercase">Abonnement</span>
-                <span className="font-medium">{pharmacy.subscriptionPlan || 'demo'}</span>
+                <span className="font-medium">
+                  {(pharmacy.subscriptionPlan || 'demo') === 'demo'
+                    ? 'Pilote Gratuit (3 mois)'
+                    : pharmacy.subscriptionPlan === 'standard'
+                    ? 'Standard'
+                    : pharmacy.subscriptionPlan}
+                </span>
               </div>
               <div className="border rounded-xl p-3">
                 <span className="text-slate-500 block text-xs uppercase">Dernière mise à jour</span>
